@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#93D52A">
+<title>Robô Reciclado · App</title>
+<meta name="claude:search" content="Protótipo de aplicativo do Robô Reciclado, 1º lugar do HackaPL 2026. Famílias descobrem o que pode ir na coleta de lixo eletrônico, acham o ponto mais perto e geram um comprovante que soma na meta da turma; a escola faz a triagem segura e guarda peças no estoque; professores agendam oficinas de robótica com sucata e pegam robôs emprestados da brinquedoteca. Visual de papelão, fita crepe e verde-limão.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: oficina maker de escola pública; direto, animado, seguro.
+   IDEA: o app é uma peça de papelão e fita crepe montada pela turma 704, com o robô deles como mascote.
+   PICTURE: o celular com o app de verdade; o robô de papelão gira a cabeça como o protótipo real.
+   COLOUR and TYPE: papel #FBF8F1, tinta #16160F, limão #93D52A, post-it #F7E765, placa #1E5B3A; Lilita One + Nunito.
+   LAYOUT: no computador, ficha de projeto colada com fita ao lado do aparelho; no celular, o app ocupa a tela toda. */
+:root{--paper:#FBF8F1;--kraft:#E8DABF;--card:#FFFFFF;--ink:#16160F;--muted:#6A6455;--line:#E2D8C4;--lime:#93D52A;--lime-l:#E3F5C4;--yel:#F7E765;--board:#1E5B3A;--red:#D9472E;--red-l:#FBE3DD;--cb:#C9995F;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--kraft);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--board);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.scene{height:100svh;display:flex;align-items:center;justify-content:center;gap:clamp(28px,5vw,80px);padding:24px;background:
+ radial-gradient(circle at 20% 30%,rgba(255,255,255,.35),transparent 40%),
+ repeating-linear-gradient(90deg,rgba(120,85,40,.05) 0 2px,transparent 2px 7px),var(--kraft)}
+.ficha{--r:30px;width:min(400px,34vw);background:#FFFDF6;padding:var(--r) 30px var(--r);position:relative;transform:rotate(-1.2deg);box-shadow:0 2px 0 #d6c7a8,0 18px 40px rgba(80,55,20,.18);line-height:var(--r);
+ background-image:repeating-linear-gradient(transparent 0 calc(var(--r) - 1px),#CFE0EC calc(var(--r) - 1px) var(--r));background-position:0 var(--r);background-repeat:repeat-y}
+.ficha::before,.ficha::after{content:"";position:absolute;top:-14px;width:96px;height:28px;background:rgba(240,226,170,.85);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ficha::before{left:24px;transform:rotate(-6deg)}.ficha::after{right:30px;transform:rotate(5deg)}
+.ficha>*{margin:0}
+.ficha .rank{display:inline-block;background:var(--lime);font-weight:900;padding:0 10px;line-height:24px;transform:rotate(-2deg);vertical-align:middle}
+.ficha h1{font-size:2.5rem;line-height:calc(var(--r)*2);letter-spacing:.01em}
+.ficha p,.ficha li{line-height:var(--r)}
+.ficha .try{padding:0;list-style:none}
+.ficha .try li{padding-left:26px;position:relative}
+.ficha .try li::before{content:"";position:absolute;left:2px;top:9px;width:13px;height:13px;border:2px solid var(--ink);border-radius:3px}
+.ficha .sig{font-weight:800}
+.ficha .fnote{font-size:.86rem;color:var(--muted)}
+.ficha .back{display:inline-block;color:var(--ink);font-weight:800;line-height:var(--r)}
+.device{position:relative;width:calc(min(844px,100svh - 48px) * 390 / 844);height:min(844px,100svh - 48px);flex:none;border-radius:54px;background:#111;padding:11px;box-shadow:inset 0 0 0 2px #333,0 30px 70px rgba(60,40,10,.35)}
+.device::before{content:"";position:absolute;right:-3px;top:180px;width:4px;height:80px;background:#222;border-radius:2px}
+.glass{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.status{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-weight:800;font-size:.92rem;position:relative;z-index:5}
+.status .island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:112px;height:32px;background:#000;border-radius:20px}
+.status svg{height:12px}
+@media (max-width:720px){
+ body{background:var(--paper)}
+ .scene{padding:0;display:block;height:100svh}
+ .ficha{display:none}
+ .device{width:100vw;height:100svh;border-radius:0;padding:0;box-shadow:none;background:var(--paper)}
+ .device::before{display:none}
+ .glass{border-radius:0}
+ .status{display:none}
+}
+</style>
+
+<div class="scene">
+ <aside class="ficha" aria-label="Sobre o projeto">
+  <p><span class="rank">1º lugar no HackaPL 2026</span></p>
+  <h1>Robô Reciclado</h1>
+  <p>Ideia da turma 704 da EM Izabel Gomes Teixeira: um ponto de coleta de lixo eletrônico na escola e um app que liga o descarte às aulas de robótica.</p>
+  <p><b>Experimente no app:</b></p>
+  <ul class="try">
+   <li>Como família, descarte um eletrônico e gere o comprovante</li>
+   <li>Troque para "Triagem" e separe as peças com segurança</li>
+   <li>Como professor, agende uma oficina com o estoque</li>
+   <li>Peça um robô emprestado na brinquedoteca</li>
+  </ul>
+  <p class="sig">Anny, Artur, Bernardo, Higor e Júlia, com a professora Marilha Paixão</p>
+  <p class="fnote">Protótipo para a rede testar. Turmas, números, pontos de coleta e robôs são exemplos, menos o robô de papelão da equipe.</p>
+  <a class="back" href="index.html#inicio">Voltar ao site do HackaPL</a>
+ </aside>
+ <div class="device">
+  <div class="glass">
+   <div class="status" aria-hidden="true"><span id="clock">9:41</span><span class="island"></span><span><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="36" y="1" width="23" height="10" rx="3" fill="none" stroke="#16160F" stroke-width="1.5"/><rect x="38" y="3" width="15" height="6" rx="1.5"/><rect x="60" y="4" width="2" height="4" rx="1"/></svg></span></div>
+   <div id="app" class="app"></div>
+   <div id="layer"></div>
+  </div>
+ </div>
+</div>
+
+<style>
+.app{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.stack{position:relative;flex:1;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper);will-change:transform}
+.scr.in{animation:pushIn .34s cubic-bezier(.2,0,0,1) both}
+.scr.under{animation:pushUnder .34s cubic-bezier(.2,0,0,1) both}
+.scr.out{animation:popOut .26s cubic-bezier(.3,0,1,1) both}
+.scr.back{animation:popBack .3s cubic-bezier(.2,0,0,1) both}
+@keyframes pushIn{from{transform:translateX(100%);box-shadow:-20px 0 30px rgba(0,0,0,0)}to{transform:none;box-shadow:-20px 0 30px rgba(0,0,0,.08)}}
+@keyframes pushUnder{to{transform:translateX(-22%);filter:brightness(.94)}}
+@keyframes popOut{to{transform:translateX(100%)}}
+@keyframes popBack{from{transform:translateX(-22%);filter:brightness(.94)}to{transform:none;filter:none}}
+.nav{flex:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 12px 4px 6px}
+.nav .bk{display:flex;align-items:center;gap:2px;font-weight:800;padding:8px 10px;border-radius:12px;min-height:44px}
+.nav .bk svg{width:22px;height:22px}
+.nav .t{font-weight:900;font-size:1.02rem;flex:1;text-align:center;margin-right:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 28px}
+.big{font-size:2.15rem;padding:10px 0 14px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:2px solid var(--ink);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.tabbar button{display:grid;justify-items:center;gap:2px;padding:8px 0 4px;font-size:.74rem;font-weight:800;color:var(--muted);min-height:54px}
+.tabbar svg{width:26px;height:26px}
+.tabbar [aria-selected=true]{color:var(--ink)}
+.tabbar [aria-selected=true] .ic{background:var(--lime);border-radius:10px}
+.tabbar .ic{padding:2px 10px;transition:background .18s}
+/* materiais */
+.cb{background:var(--cb);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 3px,transparent 3px 8px);border:2.5px solid var(--ink);border-radius:16px;color:var(--ink)}
+.pnl{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:14px;margin-bottom:12px}
+.pnl.soft{border-color:var(--line)}
+.note{background:var(--yel);padding:12px 14px;border-radius:2px;transform:rotate(-.6deg);box-shadow:0 3px 0 rgba(0,0,0,.08);margin:6px 2px 14px;font-weight:700;line-height:1.35}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;border:2.5px solid var(--ink);background:var(--lime);font-weight:900;font-size:1.06rem;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.w{background:#fff}.btn.dk{background:var(--ink);color:#fff}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.lbl{font-weight:900;font-size:.98rem;margin:20px 0 8px}
+.mut{color:var(--muted)}
+.sm{font-size:.86rem}
+.meter{height:16px;border:2px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--lime);border-right:2px solid var(--ink);transition:width .7s cubic-bezier(.2,0,0,1)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -18px;padding-inline:18px;scrollbar-width:none}
+.chip{flex:none;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.9rem;background:#fff;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff;margin:4px 0 14px}
+.seg button{padding:9px 4px;font-weight:800;font-size:.9rem;min-height:42px}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.li{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1.5px dashed var(--line)}
+.li:last-child{border-bottom:0}
+.li .ico{flex:none;width:46px;height:46px;border-radius:12px;background:var(--lime-l);border:2px solid var(--ink);display:grid;place-items:center}
+.li .ico svg{width:32px;height:32px}
+.li b{display:block;line-height:1.2}
+.chev{width:18px;height:18px;flex:none;opacity:.5}
+.pill{display:inline-block;font-size:.74rem;font-weight:900;border-radius:999px;padding:1px 8px;border:1.5px solid var(--ink);white-space:nowrap}
+.pill.g{background:var(--lime)}.pill.r{background:var(--red);color:#fff;border-color:var(--red)}.pill.y{background:var(--yel)}.pill.o{background:#fff;color:var(--muted);border-color:var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 8px 8px;display:grid;justify-items:center;gap:4px;font-weight:800;font-size:.86rem;text-align:center;line-height:1.15;min-height:112px}
+.tile svg{width:52px;height:52px}
+.tile[aria-pressed=true]{background:var(--lime-l);box-shadow:inset 0 0 0 2px var(--ink)}
+.tile .qty{position:absolute;top:6px;right:6px;min-width:26px;height:26px;border-radius:13px;background:var(--ink);color:#fff;font-size:.82rem;display:grid;place-items:center;padding:0 6px}
+.stepper{display:flex;align-items:center;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.stepper button{width:40px;height:40px;font-weight:900;font-size:1.2rem}
+.stepper output{min-width:30px;text-align:center;font-weight:900}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--ink);border-radius:14px;background:#fff;margin-bottom:8px;width:100%;text-align:left;font-weight:700;line-height:1.3}
+.check .bx{flex:none;width:26px;height:26px;border:2.5px solid var(--ink);border-radius:7px;display:grid;place-items:center;background:#fff;transition:background .15s}
+.check[aria-checked=true] .bx{background:var(--lime)}
+.check[aria-checked=true] .bx::after{content:"";width:8px;height:14px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.field{display:block;width:100%;min-height:50px;padding:12px;border:2px solid var(--ink);border-radius:14px;background:#fff;font-size:16px;font-weight:700}
+.ticket{background:#fff;border:2.5px solid var(--ink);border-radius:18px;position:relative;overflow:hidden}
+.ticket .top{background:var(--lime);padding:16px;border-bottom:2.5px dashed var(--ink)}
+.ticket .code{font-family:"Lilita One";font-size:2.4rem;letter-spacing:.06em}
+.ticket .top{position:relative}.nt{position:absolute;bottom:-12px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:2.5px solid var(--ink)}.nt.l{left:-13px}.nt.r{right:-13px}
+.barcode{height:46px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 14px);margin:12px 0 4px}
+.map{position:relative;border:2.5px solid var(--ink);border-radius:18px;overflow:hidden;background:#ECE4CF}
+.map svg{display:block;width:100%;height:auto}
+.pin{cursor:pointer}
+.robocard{background:#fff;border:2px solid var(--ink);border-radius:18px;overflow:hidden;text-align:left;display:block;width:100%}
+.robocard .stage{background:var(--yel);border-bottom:2px solid var(--ink);height:132px;display:grid;place-items:center}
+.robocard .stage svg{height:118px}
+.robocard .tx{padding:8px 10px 10px;font-size:.86rem;line-height:1.25}
+.robocard b{font-size:.98rem;display:block}
+.hero-robo{display:grid;place-items:center;padding:6px 0}
+.hero-robo svg{width:190px;height:auto}
+.head{transform-origin:100px 104px;animation:look 3.4s ease-in-out infinite alternate}
+@keyframes look{0%,18%{transform:rotate(-11deg)}82%,100%{transform:rotate(11deg)}}
+.lid{transform-origin:center;transform-box:fill-box;animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:10px 0;line-height:1.35}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:900}
+.flow{list-style:none;padding:0;margin:0;position:relative}
+.flow li{position:relative;padding:0 0 18px 44px;line-height:1.3}
+.flow li::before{content:"";position:absolute;left:12px;top:30px;bottom:0;border-left:3px dotted var(--ink)}
+.flow li:last-child::before{display:none}
+.flow .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center;font-weight:900;font-size:.85rem}
+.flow .dot.on{background:var(--lime)}
+.stock{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 6px;padding:2px 18px 8px;scrollbar-width:none}
+.stock div{flex:none;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;min-width:92px}
+.stock b{font-family:"Lilita One";font-size:1.5rem;display:block;line-height:1}
+.stock span{font-size:.78rem;font-weight:800;color:var(--muted)}
+.stock .low{background:var(--red-l)}
+.prof{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 4px 0 var(--ink)}
+.prof .pic{flex:none;width:58px;height:58px;border-radius:14px;border:2px solid var(--ink);display:grid;place-items:center}
+.prof .pic svg{width:40px;height:40px}
+.prof b{font-size:1.08rem;display:block}
+.avatar{width:40px;height:40px;border-radius:12px;border:2px solid var(--ink);background:var(--yel);display:grid;place-items:center;font-weight:900}
+.empty{text-align:center;padding:26px 10px;color:var(--muted);font-weight:700}
+#layer{position:absolute;inset:0;pointer-events:none;z-index:20}
+.sheet-bg{position:absolute;inset:0;background:rgba(22,22,15,.42);pointer-events:auto;animation:fade .25s both}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-top:2.5px solid var(--ink);border-radius:26px 26px 0 0;max-height:88%;overflow-y:auto;padding:10px 18px calc(20px + env(safe-area-inset-bottom));pointer-events:auto;animation:sheetUp .36s cubic-bezier(.05,.7,.1,1) both}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#cfc5b0;margin:2px auto 12px}
+.sheet.close{animation:sheetDown .22s cubic-bezier(.3,0,1,1) both}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:14px;right:14px;bottom:92px;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;font-weight:800;display:flex;gap:10px;align-items:center;animation:toastIn .32s cubic-bezier(.175,.885,.32,1.275) both;pointer-events:none}
+.toast .ok{flex:none;width:26px;height:26px;border-radius:50%;background:var(--lime);display:grid;place-items:center}
+.toast .ok::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+@keyframes toastIn{from{transform:translateY(20px) scale(.96);opacity:0}}
+.pop{animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+</style>
+
+<script>
+{
+/* ---------- dados ---------- */
+const COMP={motor:"Motores",engrenagem:"Engrenagens",roda:"Rodas",led:"LEDs",botao:"Botões",fio:"Fios",altofalante:"Alto-falantes"};
+const IT={
+ mouse:{n:"Mouse",g:90,c:{led:1,botao:2,fio:1}},
+ teclado:{n:"Teclado",g:550,c:{botao:8,fio:1}},
+ controle:{n:"Controle remoto",g:120,c:{botao:6,led:1},tip:"Tire as pilhas antes."},
+ fone:{n:"Fone de ouvido",g:40,c:{altofalante:2,fio:1}},
+ brinquedo:{n:"Brinquedo eletrônico",g:300,c:{motor:1,roda:2,altofalante:1},tip:"Tire as pilhas antes."},
+ impressora:{n:"Impressora pequena",g:4500,c:{motor:2,engrenagem:4,fio:2},tip:"Sem cartucho vazando."},
+ cabo:{n:"Cabo ou carregador",g:110,c:{},dest:"parceiro",tip:"Vai inteiro para o parceiro. Ninguém abre carregador."},
+ celular:{n:"Celular velho",g:170,c:{},dest:"parceiro",tip:"Apague seus dados e tire o chip. Tem bateria, então vai direto para o parceiro."},
+ pilha:{n:"Pilhas e baterias",no:"Pilha não vai na caixa de sucata. Use o coletor de pilhas da escola ou de um supermercado."},
+ lampada:{n:"Lâmpada",no:"Lâmpada quebra fácil e algumas têm mercúrio. Leve a um ponto de coleta de lâmpadas."},
+ tv:{n:"TV ou monitor",no:"É grande e pesado demais para a caixa da escola. Procure o ecoponto da prefeitura."}
+};
+const PTS=[
+ {id:"izabel",n:"EM Izabel Gomes Teixeira",x:158,y:150,on:true,d:"650 m",h:"Seg a sex, 7h às 17h",w:"Entrada principal, ao lado das lixeiras da coleta seletiva"},
+ {id:"jpf",n:"EM José Pedro Filho",x:262,y:86,on:false,d:"2,1 km",h:"Em implantação",w:"A escola está escolhendo o lugar da caixa"},
+ {id:"heitor",n:"EM Heitor Cláudio de Sales",x:84,y:232,on:false,d:"1,8 km",h:"Em implantação",w:"Previsto para o próximo semestre"},
+ {id:"carmem",n:"EM Dona Carmem Barroso",x:292,y:226,on:false,d:"3,4 km",h:"Em conversa",w:"A escola avalia a ideia"}];
+const PLANOS=[
+ {id:"p1",n:"Robô de papelão que gira a cabeça",a:"7º ano",t:"2 aulas de 50 min",area:"Ciências e Arte",need:{motor:1,fio:4},
+  obj:"Entender como um motor transforma energia elétrica em movimento e construir um robô simples, como o protótipo da turma 704.",
+  mat:["Caixa de papelão e cola quente (uso do professor)","1 motor por grupo, já triado","Suporte para 2 pilhas e presilhas jacaré","Placa Arduino, se a escola tiver"],
+  p:["Roda de conversa: que eletrônicos parados existem na casa de vocês?","Mostre o motor já separado e combine o que é seguro tocar.","Em grupos, montem o corpo e a cabeça do robô no papelão.","Encaixem o motor no pescoço, com a cabeça presa no eixo.","Liguem o motor às pilhas com as presilhas e testem o giro.","Cada grupo apresenta o robô e escolhe um nome para a brinquedoteca."]},
+ {id:"p2",n:"Circuito que acende",a:"6º e 7º ano",t:"1 aula de 50 min",area:"Ciências",need:{led:2,fio:2},
+  obj:"Montar um circuito fechado e descobrir por que a energia precisa de um caminho completo.",
+  mat:["2 LEDs tirados de mouses e controles","Pilha de 3 V","Fios com presilhas","Papel cartão"],
+  p:["Desenhem no papel o caminho da energia, da pilha até o LED.","Montem o circuito e testem.","Invertam o LED: o que muda? Por quê?","Registrem a descoberta no caderno com um desenho."]},
+ {id:"p3",n:"Carrinho de sucata",a:"7º ao 9º ano",t:"3 aulas de 50 min",area:"Ciências e Matemática",need:{motor:1,roda:4,engrenagem:2,fio:4},
+  obj:"Planejar, medir e construir um carrinho que anda, usando engrenagens para mudar a velocidade.",
+  mat:["Base de papelão ou madeira leve","1 motor, 4 rodas e 2 engrenagens por grupo","Fios e suporte de pilhas","Régua e transferidor"],
+  p:["Desenhem o carrinho com as medidas.","Montem a base e prendam as rodas.","Testem o motor ligado direto na roda.","Coloquem as engrenagens e comparem a velocidade.","Façam uma corrida e anotem os tempos em uma tabela."]},
+ {id:"p4",n:"O som é vibração",a:"8º e 9º ano",t:"1 aula de 50 min",area:"Ciências",need:{altofalante:1,fio:2},
+  obj:"Ver e sentir que o som é vibração, usando alto-falantes tirados de fones e brinquedos.",
+  mat:["1 alto-falante pequeno por grupo","Fios com presilhas e um celular do professor","Arroz ou papel picado"],
+  p:["Coloquem o arroz sobre o alto-falante deitado.","Toquem uma música baixa no celular do professor.","Observem o arroz pular. Mudem o volume e comparem.","Conversem: como o som chega ao nosso ouvido?"]}];
+const MOD=[
+ {n:"Por que sucata vira aula",c:["A aprendizagem criativa se apoia em quatro ideias: projetos, paixão, pares e pensar brincando.","A sucata dá aos estudantes um material real, barato e cheio de perguntas: de onde veio, como funciona, o que dá para fazer.","Na oficina, o professor não entrega o robô pronto. Ele faz perguntas e ajuda o grupo a testar."]},
+ {n:"Triagem segura",c:["A triagem é sempre feita por adultos, com luvas, longe dos estudantes.","Antes de abrir qualquer aparelho, retire pilhas e baterias. Bateria estufada ou vazando vai direto para o parceiro.","Nunca abra carregadores, fontes ou aparelhos com capacitores grandes. Eles vão inteiros para o parceiro."]},
+ {n:"Primeiros circuitos",c:["Um circuito precisa de um caminho fechado: da pilha, pela peça, de volta à pilha.","O LED tem lado certo. A perna mais comprida vai no positivo.","Use pilhas de 3 V nas primeiras aulas. É suficiente para LEDs e motores pequenos, e seguro."]},
+ {n:"Arduino sem medo",c:["O Arduino é uma placa que recebe um programa e controla motores e luzes.","Dá para começar sem placa, no simulador gratuito Tinkercad Circuits.","O primeiro programa é sempre o mesmo: fazer um LED piscar. Depois, girar a cabeça do robô."]}];
+const ROBOS=[
+ {id:"r0",n:"Robô de papelão",e:"EM Izabel Gomes Teixeira",tu:"704",c:"#C9995F",real:true,comp:"Motor de impressora, placa Arduino, papelão",pl:"p1",st:"Na brinquedoteca"},
+ {id:"r1",n:"Lata-bot",e:"EM Izabel Gomes Teixeira",tu:"702",c:"#B9C3C9",comp:"Lata, LEDs de controle remoto, tampinhas",pl:"p2",st:"Na brinquedoteca",v:"can"},
+ {id:"r2",n:"Carrinho Faísca",e:"EM Izabel Gomes Teixeira",tu:"705",c:"#E7A33E",comp:"Motor de brinquedo, 4 rodas, engrenagens de impressora",pl:"p3",st:"Emprestado",v:"car"},
+ {id:"r3",n:"Caixa Falante",e:"EM Izabel Gomes Teixeira",tu:"701",c:"#8FB9D8",comp:"Alto-falante de fone, caixa de sapato",pl:"p4",st:"Na brinquedoteca",v:"spk"}];
+const TURMAS=["701","702","703","704","705"];
+const FRESH=()=>({prof:null,turma:"704",metas:{"701":31,"702":44,"703":22,"704":58,"705":37},meta:60,entregas:[],
+ fila:[{it:"impressora",tu:"704",cd:"RR-0451"},{it:"mouse",tu:"702",cd:"RR-0452"},{it:"controle",tu:"705",cd:"RR-0453"},{it:"brinquedo",tu:"701",cd:"RR-0454"},{it:"celular",tu:"704",cd:"RR-0455"},{it:"fone",tu:"703",cd:"RR-0456"},{it:"teclado",tu:"702",cd:"RR-0457"}],
+ parceiro:5,estoque:{motor:8,engrenagem:6,roda:8,led:9,botao:24,fio:30,altofalante:2},oficinas:[],mods:{},pedidos:[],seq:460,cart:{}});
+let S;try{S=JSON.parse(localStorage.getItem("rr-app-v2"))||FRESH()}catch(e){S=FRESH()}
+const save=()=>{try{localStorage.setItem("rr-app-v2",JSON.stringify(S))}catch(e){}};
+
+/* ---------- desenhos ---------- */
+const L='fill="none" stroke="#16160F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
+const ICO={
+ mouse:`<svg viewBox="0 0 48 48"><path d="M30 6c4-2 8 0 8 4" ${L}/><rect x="13" y="10" width="20" height="30" rx="10" fill="#fff" stroke="#16160F" stroke-width="2.5"/><path d="M13 22h20M23 10v12" ${L}/><circle cx="23" cy="16" r="2" fill="#93D52A" stroke="#16160F" stroke-width="2"/></svg>`,
+ teclado:`<svg viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="22" rx="4" fill="#fff" stroke="#16160F" stroke-width="2.5"/><path d="M10 21h2M16 21h2M22 21h2M28 21h2M34 21h4M10 27h2M16 27h2M22 27h2M28 27h2M34 27h4M14 31h20" ${L}/></svg>`,
+ controle:`<svg viewBox="0 0 48 48"><rect x="15" y="4" width="18" height="40" rx="6" fill="#fff" stroke="#16160F" stroke-width="2.5"/><circle cx="24" cy="12" r="3" fill="#D9472E" stroke="#16160F" stroke-width="2"/><path d="M20 21h2M26 21h2M20 27h2M26 27h2M20 33h2M26 33h2" ${L}/></svg>`,
+ fone:`<svg viewBox="0 0 48 48"><path d="M10 30v-6a14 14 0 0128 0v6" ${L}/><rect x="6" y="27" width="9" height="13" rx="3" fill="#93D52A" stroke="#16160F" stroke-width="2.5"/><rect x="33" y="27" width="9" height="13" rx="3" fill="#93D52A" stroke="#16160F" stroke-width="2.5"/></svg>`,
+ brinquedo:`<svg viewBox="0 0 48 48"><path d="M6 30v-7l6-8h18l8 8h4v7z" fill="#F7E765" stroke="#16160F" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 16v7M24 16v7M6 23h36" ${L}/><circle cx="14" cy="33" r="5" fill="#fff" stroke="#16160F" stroke-width="2.5"/><circle cx="34" cy="33" r="5" fill="#fff" stroke="#16160F" stroke-width="2.5"/></svg>`,
+ impressora:`<svg viewBox="0 0 48 48"><rect x="14" y="6" width="20" height="12" fill="#fff" stroke="#16160F" stroke-width="2.5"/><rect x="5" y="17" width="38" height="16" rx="4" fill="#C4CBD0" stroke="#16160F" stroke-width="2.5"/><rect x="14" y="29" width="20" height="13" fill="#fff" stroke="#16160F" stroke-width="2.5"/><circle cx="37" cy="23" r="1.8" fill="#93D52A"/></svg>`,
+ cabo:`<svg viewBox="0 0 48 48"><rect x="15" y="5" width="18" height="17" rx="4" fill="#fff" stroke="#16160F" stroke-width="2.5"/><path d="M20 5V1M28 5V1M24 22c0 8-10 6-10 14s10 8 12 8" ${L}/></svg>`,
+ celular:`<svg viewBox="0 0 48 48"><rect x="13" y="4" width="22" height="40" rx="4" fill="#fff" stroke="#16160F" stroke-width="2.5"/><rect x="17" y="9" width="14" height="24" rx="1" fill="#8FB9D8" stroke="#16160F" stroke-width="2"/><path d="M22 38h4" ${L}/><path d="M22 14l6 9M28 14l-6 9" stroke="#16160F" stroke-width="1.6"/></svg>`,
+ pilha:`<svg viewBox="0 0 48 48"><rect x="17" y="9" width="14" height="33" rx="3" fill="#F7E765" stroke="#16160F" stroke-width="2.5"/><rect x="21" y="5" width="6" height="4" fill="#16160F"/><path d="M24 16v6M21 19h6M21 34h6" ${L}/></svg>`,
+ lampada:`<svg viewBox="0 0 48 48"><path d="M24 4a12 12 0 00-7 22c2 2 3 4 3 6h8c0-2 1-4 3-6A12 12 0 0024 4z" fill="#FFF6B8" stroke="#16160F" stroke-width="2.5"/><path d="M19 37h10M20 42h8" ${L}/></svg>`,
+ tv:`<svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="27" rx="3" fill="#fff" stroke="#16160F" stroke-width="2.5"/><rect x="9" y="13" width="30" height="17" fill="#8FB9D8" stroke="#16160F" stroke-width="2"/><path d="M18 42h12M24 35v7" ${L}/></svg>`,
+ casa:`<svg viewBox="0 0 48 48"><path d="M6 22L24 7l18 15v19H6z" fill="#fff" stroke="#16160F" stroke-width="2.5" stroke-linejoin="round"/><rect x="19" y="27" width="10" height="14" fill="#93D52A" stroke="#16160F" stroke-width="2.5"/></svg>`,
+ luva:`<svg viewBox="0 0 48 48"><path d="M14 44V22l-4-8c-1-2 2-4 4-2l4 6V8c0-3 4-3 4 0v12-14c0-3 4-3 4 0v14-12c0-3 4-3 4 0v14-8c0-3 4-3 4 0v18c0 7-4 12-10 12z" fill="#F7E765" stroke="#16160F" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+ quadro:`<svg viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="26" rx="2" fill="#1E5B3A" stroke="#16160F" stroke-width="2.5"/><path d="M11 15h14M11 21h20M11 27h8M16 33l-4 9M32 33l4 9" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`};
+function robot(c="#C9995F",v="",cls=""){return `<svg viewBox="0 0 200 230" aria-hidden="true" class="${cls}">
+ <ellipse cx="100" cy="222" rx="70" ry="6" fill="rgba(0,0,0,.12)"/>
+ <g class="head"><path d="M84 34c-6-14-2-22 4-28M100 30c0-12 4-20 10-26M114 34c4-10 12-16 20-18" fill="none" stroke-width="3.5" stroke-linecap="round" stroke="#D9472E"/><path d="M100 30c-2-10-8-16-14-18" fill="none" stroke="#2F6FB5" stroke-width="3.5" stroke-linecap="round"/>
+ <rect x="44" y="30" width="112" height="76" rx="${v==="can"?36:16}" fill="${c}" stroke="#16160F" stroke-width="4"/>
+ <path d="M52 44h96M52 54h96M52 64h96M52 74h96M52 84h96M52 94h96" stroke="rgba(0,0,0,.07)" stroke-width="3"/>
+ <circle cx="78" cy="66" r="19" fill="#fff" stroke="#16160F" stroke-width="4"/><circle cx="122" cy="66" r="19" fill="#fff" stroke="#16160F" stroke-width="4"/>
+ <circle cx="80" cy="68" r="7.5" fill="#16160F"/><circle cx="124" cy="68" r="7.5" fill="#16160F"/><circle cx="82" cy="65" r="2.2" fill="#fff"/><circle cx="126" cy="65" r="2.2" fill="#fff"/>
+ <rect class="lid" x="58" y="46" width="40" height="40" rx="19" fill="${c}"/><rect class="lid" x="102" y="46" width="40" height="40" rx="19" fill="${c}"/></g>
+ <path d="M90 106h20M88 112h24M90 118h20" stroke="#16160F" stroke-width="4" stroke-linecap="round"/>
+ <rect x="40" y="124" width="120" height="78" rx="10" fill="${c}" stroke="#16160F" stroke-width="4"/>
+ <rect x="56" y="136" width="64" height="44" rx="4" fill="#1E5B3A" stroke="#16160F" stroke-width="3"/>
+ <path d="M64 146h22v10h16M64 168h12v-6h26" fill="none" stroke="#93D52A" stroke-width="2"/><circle cx="104" cy="156" r="3" fill="#F7E765"/><circle cx="104" cy="162" r="3" fill="#F7E765"/>
+ ${v==="spk"?`<circle cx="138" cy="158" r="15" fill="#16160F"/><circle cx="138" cy="158" r="9" fill="#555" stroke="#888" stroke-width="2"/><circle cx="138" cy="158" r="3" fill="#aaa"/>`:`<circle cx="138" cy="158" r="12" fill="#B9C3C9" stroke="#16160F" stroke-width="3"/><circle cx="138" cy="158" r="3" fill="#16160F"/>`}
+ <path d="M40 150c-14 2-18 14-16 26M160 150c14 2 18 14 16 26" fill="none" stroke="#16160F" stroke-width="5" stroke-linecap="round"/>
+ ${v==="car"?`<circle cx="64" cy="208" r="13" fill="#16160F"/><circle cx="64" cy="208" r="5" fill="#F7E765"/><circle cx="136" cy="208" r="13" fill="#16160F"/><circle cx="136" cy="208" r="5" fill="#F7E765"/>`:`<path d="M66 202v14M134 202v14" stroke="#16160F" stroke-width="5"/><rect x="52" y="210" width="30" height="10" rx="4" fill="#16160F"/><rect x="118" y="210" width="30" height="10" rx="4" fill="#16160F"/>`}
+</svg>`}
+const chev=`<svg class="chev" viewBox="0 0 24 24" ${L}><path d="M9 5l7 7-7 7"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kg=g=>g>=1000?(g/1000).toFixed(1).replace(".",",")+" kg":g+" g";
+const pt=id=>PTS.find(p=>p.id===id);
+const prName={familia:"Família",triagem:"Triagem da escola",prof:"Professor(a)"};
+
+/* ---------- telas ---------- */
+const SC={
+ welcome:{bare:1,h:()=>`<div class="body" style="display:flex;flex-direction:column;justify-content:center;padding-top:20px">
+  <div class="hero-robo">${robot()}</div>
+  <h1 style="font-size:2.7rem;text-align:center;margin-top:8px">Robô Reciclado</h1>
+  <p style="text-align:center;font-size:1.1rem;font-weight:700;margin:.4rem 10px 1.6rem">Do lixo eletrônico ao robô que ensina.</p>
+  <div class="note" style="text-align:center">O que você tem parado na gaveta pode virar aula de robótica na escola.</div>
+  <button class="btn" data-a="go" data-to="perfil">Começar</button></div>`},
+ perfil:{t:"Quem vai usar?",h:()=>`<div class="body"><h1 class="big">Quem vai usar?</h1>
+  ${[["familia","casa","#E3F5C4","Família ou estudante","Quero descartar um eletrônico e somar na meta da turma"],["triagem","luva","#FFF6B8","Triagem da escola","Recebo as doações e separo as peças com segurança"],["prof","quadro","#DDEBE2","Professor(a)","Quero planos de aula e agendar oficinas com sucata"]].map(x=>`<button class="prof" data-a="setprof" data-p="${x[0]}"><span class="pic" style="background:${x[2]}">${ICO[x[1]]}</span><span class="sp"><b>${x[3]}</b><span class="mut sm">${x[4]}</span></span>${chev}</button>`).join("")}
+  <p class="mut sm" style="margin-top:14px">Dá para trocar de perfil depois, no seu nome no topo da tela inicial.</p></div>`},
+ turma:{t:"Sua turma",h:()=>`<div class="body"><h1 class="big">De qual turma você é?</h1>
+  <p class="mut" style="margin:-6px 0 12px">Cada doação soma na meta da turma escolhida.</p>
+  <div class="lbl">Escola</div>
+  <div class="pnl" style="display:flex;align-items:center;gap:10px"><span class="sp"><b>EM Izabel Gomes Teixeira</b><br><span class="mut sm">Única escola com ponto de coleta ativo por enquanto</span></span><span class="pill g">Ativa</span></div>
+  <div class="lbl">Turma</div>
+  <div class="grid2" style="grid-template-columns:repeat(3,1fr)">${TURMAS.map(t=>`<button class="tile" style="min-height:64px;font-size:1.2rem" data-a="setturma" data-t="${t}" aria-pressed="${S.turma===t}">${t}</button>`).join("")}</div>
+  <div style="margin-top:22px"><button class="btn" data-a="enter">Entrar</button></div></div>`},
+ inicio:{root:1,t:"Início",h:()=>({familia:homeFam,triagem:homeTri,prof:homeProf})[S.prof]()},
+ descartar:{t:"Descartar",h:()=>{const n=Object.values(S.cart).reduce((a,b)=>a+b,0);return `<div class="body"><h1 class="big" style="font-size:1.8rem">O que você quer descartar?</h1>
+  <p class="mut" style="margin:-6px 0 12px">Toque para escolher. Toque de novo para somar mais um.</p>
+  <div class="grid2" style="grid-template-columns:repeat(3,1fr)">${Object.keys(IT).map(k=>`<button class="tile" data-a="pick" data-k="${k}" aria-pressed="${!!S.cart[k]}">${S.cart[k]?`<span class="qty">${S.cart[k]}</span>`:""}${ICO[k]}${IT[k].n}</button>`).join("")}</div>
+  <div style="position:sticky;bottom:-28px;padding:16px 0 4px;background:linear-gradient(transparent,var(--paper) 30%)">
+  ${n?`<button class="chip" data-a="clearcart" style="margin-bottom:10px">Limpar escolha</button>`:""}
+  <button class="btn" data-a="go" data-to="verdict" ${n?"":"disabled"}>${n?`Ver se pode levar (${n})`:"Escolha pelo menos um item"}</button></div></div>`}},
+ verdict:{t:"Pode levar?",h:()=>{const ks=Object.keys(S.cart);const ok=ks.filter(k=>!IT[k].no),no=ks.filter(k=>IT[k].no);return `<div class="body">
+  <h1 class="big" style="font-size:1.8rem">${ok.length?(no.length?"Quase tudo pode ir":"Tudo pode ir para a caixa"):"Esses itens não vão na caixa"}</h1>
+  ${ok.length?`<div class="pnl">${ok.map(k=>`<div class="li"><span class="ico">${ICO[k]}</span><span class="sp"><b>${S.cart[k]} × ${IT[k].n}</b><span class="sm mut">${IT[k].tip||(IT[k].dest?"Vai para o parceiro de reciclagem.":"As peças podem virar oficina.")}</span></span><span class="pill g">Pode</span></div>`).join("")}</div>`:""}
+  ${no.length?`<div class="pnl" style="background:var(--red-l)">${no.map(k=>`<div class="li"><span class="ico" style="background:#fff">${ICO[k]}</span><span class="sp"><b>${IT[k].n}</b><span class="sm">${IT[k].no}</span></span><span class="pill r">Não</span></div>`).join("")}</div>`:""}
+  ${ok.length?`<div class="note">Antes de sair de casa: tire pilhas e apague dados de celulares.</div><button class="btn" data-a="go" data-to="onde">Escolher onde entregar</button>`:`<button class="btn w" data-a="back">Voltar e escolher outro item</button>`}</div>`}},
+ onde:{t:"Onde entregar",h:()=>`<div class="body">${mapa()}<div class="lbl">Pontos de coleta</div>${PTS.map(p=>`<button class="li" data-a="${p.on?"deliver":"nada"}" data-p="${p.id}" ${p.on?"":"aria-disabled=true"}><span class="ico" style="${p.on?"":"background:#fff;opacity:.6"}">${pinIco(p.on)}</span><span class="sp"><b>${p.n}</b><span class="sm mut">${p.d} · ${p.h}</span></span>${p.on?`<span class="pill g">Entregar aqui</span>`:`<span class="pill o">Em breve</span>`}</button>`).join("")}</div>`},
+ comprovante:{t:"Comprovante",noBack:1,h:p=>{const e=S.entregas.find(x=>x.cd===p.cd);const P=pt(e.p);return `<div class="body">
+  <h1 class="big" style="font-size:1.8rem">Pronto! Leve com você.</h1>
+  <div class="ticket pop"><div class="top"><span class="nt l"></span><span class="nt r"></span><div class="sm" style="font-weight:900">Comprovante de entrega</div><div class="code">${e.cd}</div><div style="font-weight:800">Soma na meta da turma ${e.tu}</div></div>
+  <div style="padding:16px">${e.its.map(i=>`<div class="row" style="padding:3px 0"><b class="sp">${i.q} × ${IT[i.k].n}</b><span class="mut">${kg(IT[i.k].g*i.q)}</span></div>`).join("")}
+  <div style="border-top:2px solid var(--line);margin:8px 0;padding-top:8px"><b>${P.n}</b><br><span class="sm mut">${P.w}. ${P.h}.</span></div>
+  <div class="barcode"></div><div class="sm mut" style="text-align:center">Mostre na entrada ou cole na sacola</div></div></div>
+  <div class="pnl soft" style="margin-top:16px"><div class="row"><b class="sp">Meta da turma ${e.tu}</b><b>${S.metas[e.tu]}/${S.meta}</b></div><div class="meter" style="margin-top:8px"><i style="width:${Math.min(100,S.metas[e.tu]/S.meta*100)}%"></i></div></div>
+  <button class="btn" data-a="home">Concluir</button></div>`}},
+ entregas:{t:"Minhas entregas",h:()=>`<div class="body"><h1 class="big" style="font-size:1.8rem">Minhas entregas</h1>${S.entregas.length?`<div class="pnl">${S.entregas.map(e=>`<button class="li" data-a="go" data-to="comprovante" data-cd="${e.cd}"><span class="ico">${ICO[e.its[0].k]}</span><span class="sp"><b>${e.cd}</b><span class="sm mut">${e.its.map(i=>i.q+" × "+IT[i.k].n).join(", ")}</span></span>${chev}</button>`).join("")}</div>`:`<div class="empty">Nenhuma entrega ainda.</div>`}</div>`},
+ triar:{t:"Triagem",h:p=>{const f=S.fila[p.i];if(!f)return `<div class="body"><div class="empty">Item já triado.</div></div>`;const it=IT[f.it];const ck=p.ck||[];const ready=ck.length===3;return `<div class="body">
+  <div class="row" style="margin:6px 0 14px"><span class="cb" style="width:78px;height:78px;display:grid;place-items:center;flex:none">${ICO[f.it].replace('<svg','<svg style="width:56px;height:56px"')}</span><span class="sp"><h2 style="font-size:1.5rem">${it.n}</h2><span class="mut sm">${f.cd} · turma ${f.tu}</span></span></div>
+  <div class="lbl">1. Checagem de segurança</div>
+  ${["Estou de luvas e longe dos estudantes","Pilhas e baterias foram retiradas","Nada está estufado, vazando ou quebrado com ponta"].map((t,i)=>`<button class="check" role="checkbox" aria-checked="${ck.includes(i)}" data-a="ck" data-c="${i}"><span class="bx"></span>${t}</button>`).join("")}
+  <div class="lbl" style="${ready?"":"opacity:.4"}">2. Destino</div>
+  ${it.dest==="parceiro"?`<div class="pnl soft" style="${ready?"":"opacity:.4"}">${it.tip}</div><button class="btn dk" data-a="toparceiro" data-i="${p.i}" ${ready?"":"disabled"}>Separar para o parceiro</button>`
+  :`<div class="pnl soft" style="${ready?"":"opacity:.4"}"><div class="sm mut" style="margin-bottom:4px">Peças que dá para aproveitar</div>${Object.entries(p.c||it.c).map(([c,q])=>`<div class="row" style="padding:6px 0"><b class="sp">${COMP[c]}</b><div class="stepper"><button data-a="cq" data-c="${c}" data-d="-1" aria-label="Menos ${COMP[c]}">−</button><output>${q}</output><button data-a="cq" data-c="${c}" data-d="1" aria-label="Mais ${COMP[c]}">+</button></div></div>`).join("")}</div>
+  <button class="btn" data-a="toestoque" data-i="${p.i}" ${ready?"":"disabled"}>Guardar peças no estoque</button><div style="height:10px"></div><button class="btn w" data-a="toparceiro" data-i="${p.i}" ${ready?"":"disabled"}>Nada se aproveita: separar para o parceiro</button>`}</div>`}},
+ estoque:{t:"Estoque",h:()=>`<div class="body"><h1 class="big" style="font-size:1.8rem">Estoque de peças</h1>${stock()}<div class="pnl">${Object.keys(COMP).map(c=>`<div class="row" style="padding:7px 0;border-bottom:1.5px dashed var(--line)"><b class="sp">${COMP[c]}</b><b>${S.estoque[c]||0}</b>${(S.estoque[c]||0)<3?`<span class="pill r">Baixo</span>`:""}</div>`).join("")}</div>
+  <div class="pnl" style="background:#DDEBE2"><b>Retirada pelo parceiro</b><br><span class="sm">Próxima: quinta-feira, às 14h · ${S.parceiro} itens separados</span></div></div>`},
+ oficinas:{root:1,t:"Oficinas",h:p=>{const tab=p.tab||(S.prof==="familia"?"doacao":"planos");return `<div class="body"><h1 class="big">Oficinas</h1>
+  <div class="seg">${(S.prof==="familia"?[["doacao","Sua doação"],["planos","Planos"],["agenda","Agenda"]]:[["planos","Planos"],["agenda","Agenda"],["formacao","Formação"]]).map(x=>`<button data-a="seg" data-t="${x[0]}" aria-pressed="${tab===x[0]}">${x[1]}</button>`).join("")}</div>
+  ${({doacao:segDoacao,planos:segPlanos,agenda:segAgenda,formacao:segForm})[tab]()}</div>`}},
+ plano:{t:"Plano de aula",h:p=>{const P=PLANOS.find(x=>x.id===p.id);return `<div class="body">
+  <span class="pill y">${P.a} · ${P.t}</span><h1 style="font-size:1.8rem;margin:10px 0 6px">${P.n}</h1><p class="mut" style="margin:0 0 12px">${P.area}</p>
+  <div class="pnl soft"><b>Objetivo</b><p style="margin:.3rem 0 0">${P.obj}</p></div>
+  <div class="lbl">Peças por grupo</div><div class="pnl">${Object.entries(P.need).map(([c,q])=>{const has=(S.estoque[c]||0);return `<div class="row" style="padding:6px 0"><b class="sp">${q} × ${COMP[c].toLowerCase()}</b>${has>=q*6?`<span class="pill g">${has} no estoque</span>`:`<span class="pill r">Só ${has} no estoque</span>`}</div>`}).join("")}</div>
+  <div class="lbl">Materiais</div><ul style="margin:0;padding-left:20px;line-height:1.5">${P.mat.map(m=>`<li>${m}</li>`).join("")}</ul>
+  <div class="lbl">Passo a passo</div><ol class="steps">${P.p.map(s=>`<li>${s}</li>`).join("")}</ol>
+  <div class="note">Na oficina não há celular nem app nas mãos dos estudantes. O app fica com o professor.</div>
+  ${S.prof==="familia"?"":`<button class="btn" data-a="agendar" data-id="${P.id}">Agendar oficina</button>`}</div>`}},
+ modulo:{t:"Formação",h:p=>{const M=MOD[p.i];const k=p.k||0;return `<div class="body"><span class="pill y">Módulo ${p.i+1} de ${MOD.length}</span><h1 style="font-size:1.8rem;margin:10px 0 14px">${M.n}</h1>
+  <div class="cb" style="padding:22px 18px;min-height:190px;display:flex;align-items:center;font-size:1.2rem;font-weight:800;line-height:1.35;background-color:#fff;background-image:none">${M.c[k]}</div>
+  <div class="row" style="justify-content:center;gap:6px;margin:14px 0">${M.c.map((_,i)=>`<span style="width:${i===k?22:8}px;height:8px;border-radius:4px;background:${i===k?"var(--ink)":"var(--line)"};transition:width .2s"></span>`).join("")}</div>
+  <div class="row">${k>0?`<button class="btn w" data-a="mk" data-d="-1">Anterior</button>`:""}${k<M.c.length-1?`<button class="btn" data-a="mk" data-d="1">Próximo</button>`:`<button class="btn" data-a="mdone" data-i="${p.i}">${S.mods[p.i]?"Concluído":"Marcar como concluído"}</button>`}</div></div>`}},
+ mapa:{root:1,t:"Coleta",h:()=>`<div class="body"><h1 class="big">Pontos de coleta</h1>${mapa()}
+  <div class="pnl" style="margin-top:12px"><div class="row"><span class="ico" style="width:44px;height:44px;border:2px solid var(--ink);border-radius:12px;display:grid;place-items:center;background:var(--lime)">${pinIco(true)}</span><span class="sp"><b>Mais perto: ${PTS[0].n}</b><span class="sm mut">${PTS[0].d} · ${PTS[0].h}</span></span></div><p class="sm" style="margin:.6rem 0 0">${PTS[0].w}.</p></div>
+  <div class="lbl">Na rede</div>${PTS.slice(1).map(p=>`<div class="li"><span class="ico" style="background:#fff">${pinIco(false)}</span><span class="sp"><b>${p.n}</b><span class="sm mut">${p.w}</span></span><span class="pill o">${p.h}</span></div>`).join("")}
+  ${S.prof==="familia"?`<div style="margin-top:16px"><button class="btn" data-a="startdesc">Tenho um eletrônico parado</button></div>`:""}</div>`},
+ robos:{root:1,t:"Robôs",h:()=>`<div class="body"><h1 class="big">Brinquedoteca</h1><p class="mut" style="margin:-6px 0 14px">Robôs feitos nas oficinas. Outras escolas podem pedir emprestado.</p>
+  <div class="grid2">${ROBOS.map(r=>`<button class="robocard" data-a="go" data-to="robo" data-id="${r.id}"><div class="stage" style="${r.real?"":"background:#fff"}">${robot(r.c,r.v)}</div><div class="tx"><b>${r.n}</b>Turma ${r.tu}<br><span class="pill ${r.st==="Emprestado"?"o":"g"}" style="margin-top:6px">${r.st}</span></div></button>`).join("")}</div>
+  ${S.pedidos.length?`<div class="lbl">Seus pedidos</div><div class="pnl">${S.pedidos.map(q=>`<div class="li"><span class="sp"><b>${ROBOS.find(r=>r.id===q.r).n}</b><span class="sm mut">Para ${q.e} · ${q.dt}</span></span><span class="pill y">Aguardando</span></div>`).join("")}</div>`:""}</div>`},
+ robo:{t:"Robô",h:p=>{const r=ROBOS.find(x=>x.id===p.id);const P=PLANOS.find(x=>x.id===r.pl);return `<div class="body">
+  <div class="cb" style="display:grid;place-items:center;padding:14px;background:${r.real?"var(--yel)":"#fff"}">${robot(r.c,r.v).replace('<svg','<svg style="height:200px"')}</div>
+  <h1 style="font-size:2rem;margin:14px 0 4px">${r.n}</h1><p class="mut" style="margin:0 0 12px">${r.e} · turma ${r.tu}</p>
+  ${r.real?`<div class="note">Este é o protótipo de verdade da equipe: um motor reaproveitado de impressora, ligado a uma placa Arduino com presilhas jacaré, faz a cabeça girar.</div>`:`<p class="sm mut">Robô de exemplo.</p>`}
+  <div class="pnl soft"><b>Feito com</b><p style="margin:.3rem 0 0">${r.comp}</p></div>
+  <button class="li" data-a="go" data-to="plano" data-id="${P.id}"><span class="ico">${ICO.quadro}</span><span class="sp"><b>Plano de aula usado</b><span class="sm mut">${P.n}</span></span>${chev}</button>
+  <div style="margin-top:14px">${r.st==="Emprestado"?`<button class="btn w" disabled>Emprestado. Volta em 9 dias</button>`:`<button class="btn" data-a="emprestar" data-id="${r.id}">Pedir emprestado</button>`}</div></div>`}},
+ sobre:{t:"Sobre",h:()=>`<div class="body"><div class="hero-robo">${robot()}</div><h1 style="font-size:1.9rem;text-align:center">Quem criou o Robô Reciclado</h1>
+  <p style="text-align:center">Anny, Artur, Bernardo, Higor e Júlia, da turma 704 da EM Izabel Gomes Teixeira, com a professora Marilha Paixão. A ideia ficou em 1º lugar no HackaPL 2026, em Pedro Leopoldo.</p>
+  <div class="note">Este é um protótipo para a rede testar. Turmas, números, pontos de coleta e robôs são exemplos, menos o robô de papelão da equipe.</div>
+  <a href="index.html#inicio" style="display:block;text-align:center;font-weight:700;margin:4px 0 14px;color:inherit">Voltar ao site do HackaPL</a><button class="btn w" data-a="reset">Recomeçar a demonstração</button></div>`}
+};
+function pinIco(on){return `<svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 22s7-6.6 7-12a7 7 0 10-14 0c0 5.4 7 12 7 12z" fill="${on?"#93D52A":"#fff"}" stroke="#16160F" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="#16160F"/></svg>`}
+function mapa(){return `<div class="map"><svg viewBox="0 0 360 300" role="img" aria-label="Mapa ilustrativo com os pontos de coleta">
+ <rect width="360" height="300" fill="#ECE4CF"/>
+ <path d="M0 196c40-10 70 6 110 0s64-30 104-26 70 30 146 20v30c-70 10-110-16-146-20s-66 22-104 26S36 220 0 226z" fill="#A9D3E0" stroke="#16160F" stroke-width="2"/>
+ <g fill="#E1D7BD">${[[20,20,70,50],[110,20,90,44],[220,26,60,40],[296,20,50,60],[20,92,60,60],[200,108,74,48],[290,110,56,60],[140,240,80,48],[240,250,90,40],[20,250,90,40]].map(b=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" rx="6"/>`).join("")}</g>
+ <path d="M0 80h360M100 0v300M190 70v220M0 160h190M270 0v190" stroke="#fff" stroke-width="13"/><path d="M0 80h360M100 0v300M190 70v220M0 160h190M270 0v190" stroke="#16160F" stroke-width="1.2" stroke-dasharray="1 0" opacity=".25"/>
+ <circle cx="120" cy="176" r="18" fill="rgba(47,111,181,.18)"/><circle cx="120" cy="176" r="7" fill="#2F6FB5" stroke="#fff" stroke-width="3"/>
+ ${PTS.map(p=>`<g class="pin" data-a="pinsheet" data-p="${p.id}" transform="translate(${p.x-14} ${p.y-32})"><circle cx="14" cy="14" r="22" fill="transparent"/><path d="M14 32s12-11 12-20a12 12 0 10-24 0c0 9 12 20 12 20z" fill="${p.on?"#93D52A":"#fff"}" stroke="#16160F" stroke-width="2.5"/><circle cx="14" cy="12" r="4" fill="#16160F"/></g>`).join("")}
+ <text x="342" y="290" text-anchor="end" font-size="11" font-family="Nunito" font-weight="800" fill="#6A6455">mapa ilustrativo</text></svg></div>`}
+function stock(){return `<div class="stock">${Object.keys(COMP).map(c=>`<div class="${(S.estoque[c]||0)<3?"low":""}"><b>${S.estoque[c]||0}</b><span>${COMP[c]}</span></div>`).join("")}</div>`}
+function hello(){return `<div class="row" style="padding:8px 0 4px"><span class="sp"><span class="mut sm" style="font-weight:800">${prName[S.prof]}${S.prof==="familia"?" · turma "+S.turma:""}</span></span><button class="avatar" data-a="profsheet" aria-label="Perfil e opções">${S.prof==="familia"?"F":S.prof==="prof"?"P":"T"}</button></div>`}
+function homeFam(){const m=S.metas[S.turma],g=S.entregas.reduce((a,e)=>a+e.its.reduce((b,i)=>b+IT[i.k].g*i.q,0),0);const rank=[...TURMAS].sort((a,b)=>S.metas[b]-S.metas[a]);return `<div class="body">${hello()}
+ <h1 class="big" style="padding-top:2px">Meta da turma ${S.turma}</h1>
+ <div class="cb" style="padding:16px;margin-bottom:14px"><div class="row" style="align-items:flex-end"><span style="font-family:'Lilita One';font-size:3.2rem;line-height:.9">${m}</span><span style="font-weight:900;padding-bottom:4px">de ${S.meta} itens este mês</span></div><div class="meter" style="margin-top:12px"><i style="width:${Math.min(100,m/S.meta*100)}%"></i></div><div class="sm" style="font-weight:800;margin-top:8px">${m>=S.meta?"Meta batida! A turma ganhou um kit de oficina.":`Faltam ${S.meta-m} para a turma ganhar um kit de oficina.`}</div></div>
+ <button class="btn" data-a="startdesc">Tenho um eletrônico parado</button>
+ <div class="lbl">Corrida das turmas</div><div class="pnl">${rank.map((t,i)=>`<div style="padding:6px 0"><div class="row sm" style="font-weight:900"><span>${i+1}º</span><span class="sp">Turma ${t}${t===S.turma?" (sua)":""}</span><span>${S.metas[t]}/${S.meta}</span></div><div class="meter" style="height:12px;margin-top:4px"><i style="width:${Math.min(100,S.metas[t]/S.meta*100)}%"></i></div></div>`).join("")}</div>
+ <div class="grid2"><div class="pnl" style="margin:0"><b style="font-family:'Lilita One';font-size:1.7rem">${S.entregas.length}</b><div class="sm mut" style="font-weight:800">entregas suas</div></div><div class="pnl" style="margin:0"><b style="font-family:'Lilita One';font-size:1.7rem">${kg(g)}</b><div class="sm mut" style="font-weight:800">fora do lixo comum (estimativa)</div></div></div>
+ ${S.entregas.length?`<button class="li" data-a="go" data-to="entregas" style="margin-top:8px"><span class="ico">${ICO.casa}</span><span class="sp"><b>Minhas entregas</b><span class="sm mut">Comprovantes guardados</span></span>${chev}</button>`:""}
+ <p class="sm mut" style="margin-top:14px">Números de exemplo para a demonstração.</p></div>`}
+function homeTri(){return `<div class="body">${hello()}<h1 class="big" style="padding-top:2px">Caixa da entrada</h1>
+ <div class="cb" style="padding:16px;margin-bottom:14px"><span style="font-family:'Lilita One';font-size:3.2rem;line-height:.9">${S.fila.length}</span> <b>itens esperando triagem</b><div class="sm" style="font-weight:800;margin-top:6px">Triagem só com adultos, de luvas.</div></div>
+ ${S.fila.length?`<div class="pnl">${S.fila.map((f,i)=>`<button class="li" data-a="go" data-to="triar" data-i="${i}"><span class="ico">${ICO[f.it]}</span><span class="sp"><b>${IT[f.it].n}</b><span class="sm mut">${f.cd} · turma ${f.tu}</span></span>${IT[f.it].dest?`<span class="pill o">Parceiro</span>`:""}${chev}</button>`).join("")}</div>`:`<div class="empty">Caixa vazia. Bom trabalho!</div>`}
+ <div class="lbl">Estoque de peças</div>${stock()}<button class="li" data-a="go" data-to="estoque"><span class="ico">${ICO.luva}</span><span class="sp"><b>Ver estoque e retirada do parceiro</b><span class="sm mut">${S.parceiro} itens separados para quinta</span></span>${chev}</button></div>`}
+function homeProf(){const prox=S.oficinas[0];return `<div class="body">${hello()}<h1 class="big" style="padding-top:2px">Bom dia, professor(a)</h1>
+ ${prox?`<div class="cb" style="padding:16px;margin-bottom:14px"><div class="sm" style="font-weight:900">Próxima oficina</div><h2 style="font-size:1.4rem;margin:4px 0">${PLANOS.find(p=>p.id===prox.pl).n}</h2><b>Turma ${prox.tu} · ${prox.dt} · ${prox.g} grupos</b><div class="sm" style="margin-top:4px">Peças já reservadas no estoque.</div></div>`:`<div class="note">Nenhuma oficina agendada. Escolha um plano e reserve as peças do estoque.</div>`}
+ <div class="lbl">Estoque da escola</div>${stock()}
+ <div class="lbl">Planos sugeridos</div><div class="pnl">${PLANOS.slice(0,3).map(p=>`<button class="li" data-a="go" data-to="plano" data-id="${p.id}"><span class="ico">${ICO.quadro}</span><span class="sp"><b>${p.n}</b><span class="sm mut">${p.a} · ${p.t}</span></span>${chev}</button>`).join("")}</div>
+ <button class="li" data-a="tab" data-t="oficinas" data-s="formacao"><span class="ico" style="background:var(--yel)">${ICO.luva}</span><span class="sp"><b>Formação</b><span class="sm mut">${Object.keys(S.mods).length} de ${MOD.length} módulos concluídos</span></span>${chev}</button></div>`}
+function segDoacao(){return `<div class="pnl"><ol class="flow">${[["Descarte","Sua família leva o eletrônico ao ponto de coleta e soma na meta da turma."],["Separação","Adultos fazem a triagem segura. O que não serve vai para um parceiro de reciclagem."],["Professor","O app mostra ao professor as peças no estoque e planos de aula com elas."],["Oficina","Os estudantes criam brinquedos e robôs, com as mãos."],["Brinquedoteca","Os robôs ficam na escola e podem ser emprestados a outras escolas."]].map((s,i)=>`<li><span class="dot ${i<=Math.min(1,S.entregas.length)?"on":""}">${i+1}</span><b>${s[0]}</b><br><span class="sm">${s[1]}</span></li>`).join("")}</ol></div>`}
+function segPlanos(){return `${stock()}<div class="pnl">${PLANOS.map(p=>`<button class="li" data-a="go" data-to="plano" data-id="${p.id}"><span class="ico">${ICO.quadro}</span><span class="sp"><b>${p.n}</b><span class="sm mut">${p.a} · ${p.t}</span></span>${chev}</button>`).join("")}</div>`}
+function segAgenda(){return S.oficinas.length?`<div class="pnl">${S.oficinas.map(o=>`<div class="li"><span class="ico">${ICO.quadro}</span><span class="sp"><b>${PLANOS.find(p=>p.id===o.pl).n}</b><span class="sm mut">Turma ${o.tu} · ${o.dt} · ${o.g} grupos</span></span><span class="pill g">Reservado</span></div>`).join("")}</div>`:`<div class="empty">Nenhuma oficina na agenda.${S.prof==="prof"?"<br>Abra um plano e toque em Agendar oficina.":""}</div>`}
+function segForm(){const d=Object.keys(S.mods).length;return `<div class="pnl"><div class="row"><b class="sp">Seu progresso</b><b>${d}/${MOD.length}</b></div><div class="meter" style="margin-top:8px"><i style="width:${d/MOD.length*100}%"></i></div></div><div class="pnl">${MOD.map((m,i)=>`<button class="li" data-a="go" data-to="modulo" data-i="${i}"><span class="ico" style="${S.mods[i]?"":"background:#fff"}"><b style="font-family:'Lilita One';font-size:1.2rem">${i+1}</b></span><span class="sp"><b>${m.n}</b><span class="sm mut">${S.mods[i]?"Concluído":"3 cartões · 3 min"}</span></span>${chev}</button>`).join("")}</div>`}
+
+/* ---------- navegação ---------- */
+const app=document.getElementById("app"),layer=document.getElementById("layer");
+let stack=[],tab="inicio";
+app.innerHTML=`<div class="stack" id="stk"></div><nav class="tabbar" id="tb" role="tablist" aria-label="Seções">${[["inicio","Início",'<path d="M4 11l8-6 8 6v9H4z"/>'],["mapa","Coleta",'<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 10-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'],["oficinas","Oficinas",'<path d="M14.5 6.5a4 4 0 01-5 5L5 16l3 3 4.5-4.5a4 4 0 015-5l-2-2 1.5-3z"/>'],["robos","Robôs",'<rect x="5" y="8" width="14" height="11" rx="3"/><circle cx="9.5" cy="13" r="1.2"/><circle cx="14.5" cy="13" r="1.2"/><path d="M12 8V4"/>']].map(t=>`<button role="tab" data-a="tab" data-t="${t[0]}" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t[2]}</svg></span>${t[1]}</button>`).join("")}</nav>`;
+const stk=document.getElementById("stk"),tb=document.getElementById("tb");
+function build(id,p,prev=stack[stack.length-1]){const d=SC[id];const el=document.createElement("section");el.className="scr";
+ const nav=d.root||d.bare?"":`<div class="nav">${d.noBack?`<span style="width:64px"></span>`:`<button class="bk" data-a="back" aria-label="Voltar"><svg viewBox="0 0 24 24" ${L}><path d="M15 5l-7 7 7 7"/></svg>${prev?esc(SC[prev.id].t||"Voltar").slice(0,12):"Voltar"}</button>`}<div class="t">${esc(d.t||"")}</div></div>`;
+ el.innerHTML=nav+d.h(p);return el}
+function push(id,p={},anim=true){const el=build(id,p);stk.appendChild(el);const prev=stack[stack.length-1];if(anim&&prev){el.classList.add("in");prev.el.classList.add("under");setTimeout(()=>{prev.el.classList.remove("under");prev.el.style.visibility="hidden"},340)}stack.push({id,p,el});chrome()}
+function pop(){if(stack.length<2)return;const top=stack.pop(),prev=stack[stack.length-1];prev.el.style.visibility="";rerender(prev);prev.el.classList.add("back");top.el.classList.add("out");setTimeout(()=>{top.el.remove();prev.el.classList.remove("back")},300);chrome()}
+function reset(id,p={}){stk.innerHTML="";stack=[];push(id,p,false)}
+function rerender(e=stack[stack.length-1]){const y=e.el.querySelector(".body")?.scrollTop||0;const el=build(e.id,e.p,stack[stack.indexOf(e)-1]);e.el.innerHTML=el.innerHTML;const b=e.el.querySelector(".body");if(b)b.scrollTop=y}
+function chrome(){const top=stack[stack.length-1];const show=S.prof&&!SC[top.id].bare&&!["perfil","turma","welcome"].includes(top.id);tb.style.display=show?"":"none";tb.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab))}
+function toast(m){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.innerHTML=`<span class="ok"></span><span>${esc(m)}</span>`;layer.appendChild(t);setTimeout(()=>{t.style.transition="opacity .2s";t.style.opacity=0;setTimeout(()=>t.remove(),220)},2600)}
+let sh=null;
+function sheet(html){closeSheet(true);sh=document.createElement("div");sh.innerHTML=`<div class="sheet-bg" data-a="closesheet"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;layer.appendChild(sh);sh.querySelector(".sheet button,.sheet input,.sheet select")?.focus()}
+function closeSheet(now){if(!sh)return;const s=sh;sh=null;if(now){s.remove();return}s.querySelector(".sheet").classList.add("close");s.querySelector(".sheet-bg").style.opacity=0;setTimeout(()=>s.remove(),220)}
+function home(){tab="inicio";reset("inicio")}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d}
+const fmt=d=>d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","");
+
+/* ---------- ações ---------- */
+const A={
+ go:(b)=>{const p={...b.dataset};for(const k in p)if(/^\d+$/.test(p[k]))p[k]=+p[k];push(b.dataset.to,p)},
+ back:()=>pop(),
+ nada:()=>toast("Este ponto ainda não recebe doações."),
+ pinsheet:(b)=>{const P=pt(b.dataset.p);sheet(`<div class="row"><span class="sp"><h2 style="font-size:1.45rem">${P.n}</h2><span class="mut sm">${P.d} de você · ${P.h}</span></span>${P.on?`<span class="pill g">Ativo</span>`:`<span class="pill o">Em breve</span>`}</div><p>${P.w}.</p>${P.on?`<button class="btn" data-a="startdesc2">Levar um eletrônico para cá</button>`:`<p class="sm mut">Quando o ponto abrir, ele aparece em verde no mapa.</p>`}`)},
+ startdesc2:()=>{closeSheet(true);tab="inicio";reset("inicio");S.cart={};push("descartar")},
+ setprof:(b)=>{S.prof=b.dataset.p;save();if(S.prof==="familia")push("turma");else{home()}},
+ setturma:(b)=>{S.turma=b.dataset.t;save();rerender()},
+ enter:()=>home(),
+ tab:(b)=>{tab=b.dataset.t;reset(tab,b.dataset.s?{tab:b.dataset.s}:{})},
+ seg:(b)=>{stack[stack.length-1].p.tab=b.dataset.t;rerender()},
+ startdesc:()=>{S.cart={};push("descartar")},
+ pick:(b)=>{const k=b.dataset.k;S.cart[k]=(S.cart[k]||0)+1;if(S.cart[k]>5)delete S.cart[k];rerender();const t=stack[stack.length-1].el.querySelector(`[data-k=${k}]`);t&&t.classList.add("pop")},
+ clearcart:()=>{S.cart={};rerender()},
+ deliver:(b)=>{const its=Object.entries(S.cart).filter(([k])=>!IT[k].no).map(([k,q])=>({k,q}));if(!its.length)return;S.seq++;const cd="RR-0"+S.seq;const n=its.reduce((a,i)=>a+i.q,0);S.metas[S.turma]+=n;S.entregas.unshift({cd,its,tu:S.turma,p:b.dataset.p});its.forEach(i=>{for(let j=0;j<i.q;j++)S.fila.push({it:i.k,tu:S.turma,cd})});S.cart={};save();push("comprovante",{cd})},
+ home:()=>home(),
+ ck:(b)=>{const p=stack[stack.length-1].p;p.ck=p.ck||[];const c=+b.dataset.c;p.ck=p.ck.includes(c)?p.ck.filter(x=>x!==c):[...p.ck,c];rerender()},
+ cq:(b)=>{const p=stack[stack.length-1].p;const f=S.fila[p.i];p.c=p.c||{...IT[f.it].c};p.c[b.dataset.c]=Math.max(0,p.c[b.dataset.c]+ +b.dataset.d);rerender()},
+ toestoque:(b)=>{const p=stack[stack.length-1].p;const f=S.fila[p.i];const c=p.c||IT[f.it].c;let n=0;for(const k in c){S.estoque[k]=(S.estoque[k]||0)+c[k];n+=c[k]}S.fila.splice(p.i,1);save();pop();toast(`${n} peças guardadas no estoque`)},
+ toparceiro:(b)=>{const p=stack[stack.length-1].p;S.fila.splice(p.i,1);S.parceiro++;save();pop();toast("Separado para a retirada do parceiro")},
+ agendar:(b)=>{const P=PLANOS.find(x=>x.id===b.dataset.id);sheet(`<h2 style="font-size:1.5rem">Agendar oficina</h2><p class="mut" style="margin:.3rem 0 10px">${P.n}</p>
+  <label class="lbl" for="ag-t" style="display:block">Turma</label><select class="field" id="ag-t">${TURMAS.map(t=>`<option>${t}</option>`).join("")}</select>
+  <label class="lbl" for="ag-d" style="display:block">Dia</label><select class="field" id="ag-d">${[2,3,5,7,9].map(n=>`<option>${fmt(addDays(n))}</option>`).join("")}</select>
+  <div class="lbl">Grupos</div><div class="row"><div class="stepper"><button data-a="gq" data-d="-1" aria-label="Menos grupos">−</button><output id="ag-g">6</output><button data-a="gq" data-d="1" aria-label="Mais grupos">+</button></div><span class="sp sm mut" id="ag-need"></span></div>
+  <div style="margin-top:18px"><button class="btn" id="ag-ok" data-a="confirmag" data-id="${P.id}">Reservar peças e agendar</button></div>`);needCheck(P)},
+ gq:(b)=>{const o=document.getElementById("ag-g");o.textContent=Math.min(10,Math.max(1,+o.textContent+ +b.dataset.d));needCheck(PLANOS.find(x=>x.id===document.getElementById("ag-ok").dataset.id))},
+ confirmag:(b)=>{const P=PLANOS.find(x=>x.id===b.dataset.id);const g=+document.getElementById("ag-g").textContent;for(const c in P.need)S.estoque[c]-=P.need[c]*g;S.oficinas.unshift({pl:P.id,tu:document.getElementById("ag-t").value,dt:document.getElementById("ag-d").value,g});save();closeSheet();rerender();toast("Oficina agendada e peças reservadas")},
+ mk:(b)=>{const p=stack[stack.length-1].p;p.k=(p.k||0)+ +b.dataset.d;rerender()},
+ mdone:(b)=>{S.mods[b.dataset.i]=1;save();pop();toast("Módulo concluído")},
+ emprestar:(b)=>{const r=ROBOS.find(x=>x.id===b.dataset.id);sheet(`<h2 style="font-size:1.5rem">Pedir ${esc(r.n)}</h2><p class="mut" style="margin:.3rem 0 10px">O robô vai no malote da Secretaria e volta em 15 dias.</p>
+  <label class="lbl" for="em-e" style="display:block">Para qual escola</label><select class="field" id="em-e">${["EM José Pedro Filho","EM Heitor Cláudio de Sales","EM Dona Carmem Barroso","EM Raimundo Salvador da Silva","EM José Elias da Costa"].map(e=>`<option>${e}</option>`).join("")}</select>
+  <label class="lbl" for="em-d" style="display:block">A partir de</label><select class="field" id="em-d">${[3,7,14].map(n=>`<option>${fmt(addDays(n))}</option>`).join("")}</select>
+  <div style="margin-top:18px"><button class="btn" data-a="confirmem" data-id="${r.id}">Enviar pedido</button></div>`)},
+ confirmem:(b)=>{S.pedidos.unshift({r:b.dataset.id,e:document.getElementById("em-e").value,dt:document.getElementById("em-d").value});save();closeSheet();tab="robos";reset("robos");toast("Pedido enviado à brinquedoteca")},
+ profsheet:()=>sheet(`<h2 style="font-size:1.5rem;margin-bottom:10px">Trocar perfil</h2>${[["familia","casa","Família ou estudante"],["triagem","luva","Triagem da escola"],["prof","quadro","Professor(a)"]].map(x=>`<button class="li" data-a="swap" data-p="${x[0]}"><span class="ico" style="${S.prof===x[0]?"":"background:#fff"}">${ICO[x[1]]}</span><span class="sp"><b>${x[2]}</b></span>${S.prof===x[0]?`<span class="pill g">Atual</span>`:chev}</button>`).join("")}
+  <div style="height:12px"></div><button class="li" data-a="about"><span class="ico" style="background:var(--yel)">${ICO.brinquedo}</span><span class="sp"><b>Sobre a equipe</b><span class="sm mut">Quem criou o Robô Reciclado</span></span>${chev}</button>`),
+ swap:(b)=>{closeSheet(true);S.prof=b.dataset.p;save();if(S.prof==="familia"){tab="inicio";reset("inicio");push("turma")}else home()},
+ about:()=>{closeSheet(true);push("sobre")},
+ closesheet:()=>closeSheet(),
+ reset:()=>{S=FRESH();save();tab="inicio";reset("welcome")}
+};
+function needCheck(P){const g=+document.getElementById("ag-g").textContent;const miss=Object.entries(P.need).filter(([c,q])=>(S.estoque[c]||0)<q*g);const n=document.getElementById("ag-need"),ok=document.getElementById("ag-ok");if(miss.length){n.innerHTML=`<b style="color:var(--red)">Falta: ${miss.map(([c,q])=>`${q*g-(S.estoque[c]||0)} ${COMP[c].toLowerCase()}`).join(", ")}</b>`;ok.disabled=true}else{n.textContent=Object.entries(P.need).map(([c,q])=>`${q*g} ${COMP[c].toLowerCase()}`).join(" + ");ok.disabled=false}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!A[b.dataset.a])return;if(b.closest(".shake"))b.closest(".shake").classList.remove("shake");A[b.dataset.a](b,e)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sh)closeSheet()});
+const ck=()=>{const d=new Date();document.getElementById("clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};ck();setInterval(ck,30000);
+if(S.prof)home();else reset("welcome");
+}
+</script>
+</body>
+</html>

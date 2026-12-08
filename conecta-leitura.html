@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D3B37">
+<title>Conecta Leitura · App</title>
+<meta name="claude:search" content="Protótipo de app do Conecta Leitura, 3º lugar do HackaPL 2026. Catálogo único das bibliotecas da rede municipal: o estudante conversa com a assistente Ayla, reserva livros e pede pelo malote de outra escola com a carteirinha digital; a professora monta sacolas de leitura com exemplares de várias escolas e acompanha a entrega; a biblioteca cataloga livros lendo o código de barras, imprime etiquetas com QR Code e registra empréstimos. Visual verde-petróleo, coral e mostarda, com capas e carteirinha.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: biblioteca viva da rede; claro, convidativo, com respeito pelo livro.
+   IDEA: a ficha catalográfica e a carteirinha da biblioteca viram app: cada livro tem endereço na rede e pode viajar no malote.
+   PICTURE: o celular com o app; capas tipográficas, carteirinha com QR e a leitura do código de barras.
+   COLOUR and TYPE: petróleo #0D3B37, coral #EE6A45, mostarda #E9A92B, papel #FBF7EF; Sora na interface, Literata nas sinopses e na conversa com a Ayla.
+   LAYOUT: no computador, a ficha catalográfica do projeto ao lado do aparelho; no celular, o app ocupa a tela toda. */
+:root{--paper:#FBF7EF;--cream:#F1E8D7;--card:#FFFFFF;--teal:#0D3B37;--teal2:#16524C;--coral:#EE6A45;--mus:#E9A92B;--ink:#0F2A27;--muted:#5D706C;--line:#E6DDCB;--ok:#1E7A5A;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#E7DCC6;color:var(--ink);font:16px/1.45 Sora,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0;letter-spacing:-.015em}
+.lit{font-family:Literata,Georgia,serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.scene{height:100svh;display:flex;align-items:center;justify-content:center;gap:clamp(28px,5vw,80px);padding:24px;background:linear-gradient(90deg,rgba(13,59,55,.06) 1px,transparent 1px) 0 0/44px 44px,#E7DCC6}
+.ficha{--r:26px;width:min(420px,34vw);background:#FFFDF7;border-radius:6px;padding:var(--r) 26px calc(var(--r)*2);position:relative;box-shadow:0 1px 0 #d8ccb3,0 18px 40px rgba(13,59,55,.16);font-family:Literata,Georgia,serif;font-size:15.5px;line-height:var(--r);
+ background-image:linear-gradient(#EE6A45,#EE6A45),repeating-linear-gradient(transparent 0 calc(var(--r) - 1px),#CFDDE4 calc(var(--r) - 1px) var(--r));background-size:100% 2px,100% 100%;background-position:0 calc(var(--r)*2 - 1px),0 var(--r);background-repeat:no-repeat,repeat-y}
+.ficha::after{content:"";position:absolute;left:50%;bottom:12px;width:16px;height:16px;border-radius:50%;background:#E7DCC6;box-shadow:inset 0 2px 3px rgba(0,0,0,.2);transform:translateX(-50%)}
+.ficha>*{margin:0}
+.ficha .cl{display:flex;justify-content:space-between;align-items:center;font-family:Sora;font-size:.78rem;font-weight:700;color:var(--muted);height:var(--r);margin-bottom:var(--r)}
+.ficha h1{font-family:Sora;font-size:2.2rem;color:var(--teal);line-height:calc(var(--r)*2);letter-spacing:-.02em}
+.ficha p,.ficha li{line-height:var(--r)}
+.ficha .rank{display:inline-block;background:var(--mus);color:var(--teal);font-family:Sora;font-weight:800;font-size:.78rem;padding:0 8px;border-radius:4px;line-height:20px}
+.ficha ol{padding-left:20px}
+.ficha .gap{height:var(--r)}
+.ficha .note{font-size:.84rem;color:var(--muted)}
+.ficha a{color:var(--teal);font-family:Sora;font-weight:700;display:inline-block;line-height:var(--r)}
+.device{position:relative;width:calc(min(844px,100svh - 48px) * 390 / 844);height:min(844px,100svh - 48px);flex:none;border-radius:54px;background:#0a1f1d;padding:11px;box-shadow:inset 0 0 0 2px #2a3e3b,0 30px 70px rgba(13,40,37,.35)}
+.glass{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.status{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-weight:700;font-size:.9rem;position:relative;z-index:5}
+.status .island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:112px;height:32px;background:#000;border-radius:20px}
+.status svg{height:12px;fill:var(--ink)}
+@media (max-width:720px){body{background:var(--paper)}.scene{padding:0;display:block;height:100svh;background:none}.ficha{display:none}.device{width:100vw;height:100svh;border-radius:0;padding:0;box-shadow:none;background:var(--paper)}.glass{border-radius:0}.status{display:none}}
+</style>
+<div class="scene">
+ <aside class="ficha" aria-label="Ficha do projeto">
+  <div class="cl"><span>CL 811 · 2026</span><span class="rank">3º lugar no HackaPL</span></div>
+  <h1>Conecta Leitura</h1>
+  <p><i>Cada livro encontra seu leitor.</i></p>
+  <div class="gap"></div>
+  <p>Plataforma que junta as bibliotecas da rede de Pedro Leopoldo num catálogo só, com QR Code no lugar da ficha de papel e uma assistente que sugere leituras.</p>
+  <div class="gap"></div>
+  <p>Experimente:</p>
+  <ol><li>Converse com a Ayla e reserve um livro</li><li>Peça um livro de outra escola pelo malote</li><li>Como professora, monte uma sacola para a turma</li><li>Como biblioteca, catalogue um livro e registre um empréstimo</li></ol>
+  <div class="gap"></div>
+  <p>Gabrielly, João Pedro, João Vítor, Jonathan e Laís, turma 811 da EM José Pedro Filho, com os professores Luciana Neves e Rafael Flores.</p>
+  <p class="note">Protótipo para a rede testar. Os livros são obras reais; exemplares, escolas, indicações e números são exemplos.</p>
+  <div class="gap"></div>
+  <a href="index.html#inicio">Voltar ao site do HackaPL</a>
+ </aside>
+ <div class="device"><div class="glass">
+  <div class="status" aria-hidden="true"><span id="clock">9:41</span><span class="island"></span><span><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="36" y="1" width="23" height="10" rx="3" fill="none" stroke="#0F2A27" stroke-width="1.5"/><rect x="38" y="3" width="15" height="6" rx="1.5"/></svg></span></div>
+  <div id="app" class="app"></div><div id="layer"></div>
+ </div></div>
+</div>
+
+<style>
+.app{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
+.stack{position:relative;flex:1;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--paper)}
+.scr.in{animation:pushIn .34s cubic-bezier(.2,0,0,1) both}.scr.under{animation:pushUnder .34s cubic-bezier(.2,0,0,1) both}
+.scr.out{animation:popOut .26s cubic-bezier(.3,0,1,1) both}.scr.back{animation:popBack .3s cubic-bezier(.2,0,0,1) both}
+@keyframes pushIn{from{transform:translateX(100%)}}@keyframes pushUnder{to{transform:translateX(-22%);filter:brightness(.95)}}
+@keyframes popOut{to{transform:translateX(100%)}}@keyframes popBack{from{transform:translateX(-22%)}}
+.nav{flex:none;display:flex;align-items:center;min-height:52px;padding:4px 12px 4px 6px}
+.nav .bk{display:flex;align-items:center;gap:2px;font-weight:700;padding:8px 10px;border-radius:12px;min-height:44px;color:var(--teal)}
+.nav .bk svg{width:22px;height:22px}
+.nav .t{font-weight:700;flex:1;text-align:center;margin-right:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px 28px}
+.big{font-size:1.95rem;padding:8px 0 12px;color:var(--teal)}
+.tabbar{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--teal);padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.tabbar button{display:grid;justify-items:center;padding:9px 0 4px;font-size:.72rem;font-weight:600;color:rgba(241,232,215,.62);min-height:56px}
+.tabbar svg{width:24px;height:24px}
+.tabbar [aria-selected=true]{color:#fff}
+.tabbar [aria-selected=true] svg{color:var(--mus)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;background:var(--coral);color:#fff;font-weight:700;font-size:1.02rem;transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.98);filter:brightness(.95)}
+.btn.t{background:var(--teal)}.btn.w{background:#fff;color:var(--teal);box-shadow:inset 0 0 0 2px var(--line)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.card{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line),0 6px 16px rgba(13,59,55,.05)}
+.row{display:flex;align-items:center;gap:12px}.sp{flex:1}
+.mut{color:var(--muted)}.sm{font-size:.86rem}
+.lbl{font-weight:800;font-size:1.02rem;margin:20px 0 10px;color:var(--teal)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 6px;margin:0 -18px;scrollbar-width:none}
+.chip{flex:none;border-radius:999px;padding:6px 14px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600;font-size:.88rem;min-height:38px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--teal);color:#fff;box-shadow:none}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 12px;box-shadow:inset 0 0 0 1.5px var(--line);margin-bottom:10px}
+.search svg{width:20px;height:20px;flex:none;opacity:.6}
+.search input{flex:1;border:0;background:none;padding:13px 0;font-size:16px;outline:none}
+/* capas */
+.cover{position:relative;flex:none;border-radius:3px 7px 7px 3px;overflow:hidden;box-shadow:inset 6px 0 0 rgba(0,0,0,.16),inset 7px 0 0 rgba(255,255,255,.12),0 6px 12px rgba(13,40,37,.22);display:flex;flex-direction:column;justify-content:space-between;padding:10% 10% 8% 16%;color:#fff}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.18),transparent 40%)}
+.cover b{position:relative;z-index:1;font-weight:800;line-height:1.02;letter-spacing:-.02em}
+.cover small{position:relative;z-index:1;font-family:Literata,serif;opacity:.9;line-height:1.1}
+.cover svg.m{position:absolute;inset:0;width:100%;height:100%}
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:4px 18px 14px;margin:0 -18px;scrollbar-width:none}
+.shelf button{flex:none;width:112px;text-align:left}
+.shelf .tt{font-weight:700;font-size:.84rem;line-height:1.2;margin-top:8px}
+.bk2{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:10px 0;border-bottom:1px solid var(--line)}
+.bk2:last-child{border:0}
+.bk2 b{display:block;line-height:1.2}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill.ok{background:#DDEFE6;color:var(--ok)}.pill.no{background:#FCE3DA;color:#B4431F}.pill.mu{background:#FAEBC8;color:#7A5600}.pill.te{background:#DCE9E6;color:var(--teal)}
+.chev{width:18px;height:18px;flex:none;opacity:.4}
+.where .r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.where .r:last-child{border:0}
+/* carteirinha */
+.libcard{border-radius:20px;background:var(--teal);color:#fff;padding:18px;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(13,59,55,.3)}
+.libcard::before{content:"";position:absolute;right:-50px;top:-50px;width:180px;height:180px;border-radius:50%;background:var(--coral)}
+.libcard::after{content:"";position:absolute;right:40px;bottom:-70px;width:150px;height:150px;border-radius:50%;background:var(--mus);opacity:.9}
+.libcard>*{position:relative;z-index:1}
+.libcard .qrb{background:#fff;border-radius:12px;padding:8px;width:104px;height:104px}
+/* ayla */
+.chat{display:flex;flex-direction:column;gap:10px;padding:6px 0 10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;font-family:Literata,Georgia,serif;font-size:.98rem;animation:msgIn .3s cubic-bezier(.05,.7,.1,1) both}
+.msg.a{background:#fff;border-bottom-left-radius:6px;box-shadow:0 1px 0 var(--line)}
+.msg.u{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:6px;font-family:Sora;font-size:.92rem}
+@keyframes msgIn{from{transform:translateY(10px);opacity:0}}
+.typing{display:inline-flex;gap:4px;padding:14px 16px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.mini{display:flex;gap:10px;background:#fff;border-radius:14px;padding:8px;margin-top:8px;text-align:left;width:100%;box-shadow:inset 0 0 0 1.5px var(--line)}
+.compose{flex:none;display:flex;gap:8px;padding:8px 12px 10px;background:var(--paper);border-top:1px solid var(--line)}
+.compose input{flex:1;border:0;border-radius:999px;background:#fff;padding:12px 16px;font-size:16px;box-shadow:inset 0 0 0 1.5px var(--line);outline:none}
+.compose button{width:46px;height:46px;border-radius:50%;background:var(--coral);display:grid;place-items:center}
+.compose button svg{width:22px;height:22px}
+.qr-chips{display:flex;flex-wrap:wrap;gap:8px}
+/* scanner */
+.cam{position:relative;height:300px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#5a5148,#26221f 75%)}
+.cam .obj{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-4deg);transition:transform .6s cubic-bezier(.2,0,0,1)}
+.vf{position:absolute;left:50%;top:50%;width:230px;height:130px;transform:translate(-50%,-50%)}
+.vf i{position:absolute;width:32px;height:32px;border:4px solid #fff}
+.vf i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.vf i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}.vf i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 10px}.vf i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.vf .ln{position:absolute;left:10px;right:10px;top:50%;height:2px;background:var(--coral);box-shadow:0 0 10px var(--coral);animation:lnp 1.2s ease-in-out infinite alternate}
+@keyframes lnp{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+.cam .ok{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,122,90,.35);animation:fade .25s both}
+.cam .ok span{width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{from{transform:scale(.4)}}
+.isbn{background:#fff;padding:10px 14px 6px;border-radius:4px;text-align:center;font-family:Literata;font-size:.75rem}
+.isbn .bars{height:56px;width:170px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 3px,#111 3px 4px,transparent 4px 7px,#111 7px 10px,transparent 10px 11px,#111 11px 12px,transparent 12px 15px)}
+.field{display:block;width:100%;min-height:48px;padding:11px 12px;border-radius:12px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:16px}
+.fl{display:block;font-weight:700;font-size:.84rem;margin:12px 0 5px;color:var(--muted)}
+.labels{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#F3EFE6;padding:10px;border-radius:12px}
+.lab{background:#fff;border-radius:8px;padding:8px;display:flex;gap:8px;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.12);font-size:.68rem;line-height:1.2;animation:msgIn .35s both}
+.lab .q{flex:none;width:42px;height:42px}
+.track{list-style:none;margin:0;padding:0}
+.track li{position:relative;padding:0 0 18px 36px}
+.track li::before{content:"";position:absolute;left:10px;top:22px;bottom:0;border-left:2px solid var(--line)}
+.track li:last-child::before{display:none}
+.track .d{position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.track li.on .d{background:var(--ok);box-shadow:none}
+.track li.on .d::after{content:"";position:absolute;left:8px;top:4px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.track li.now .d{background:var(--mus);box-shadow:0 0 0 6px rgba(233,169,42,.25)}
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center;font-size:.76rem;font-weight:600;line-height:1.2}
+.medal{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--mus);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 4px #F8E2B0;color:var(--teal);font-weight:800}
+.medal svg{width:30px;height:30px}
+.medal.off{background:#EDE7DB;box-shadow:inset 0 0 0 2px var(--line);color:#B9B09E}
+.bars .r{margin:9px 0}.bars .r>div:last-child{height:10px;border-radius:5px;background:#EEE6D6;margin-top:4px;overflow:hidden}.bars .r i{display:block;height:100%;background:var(--coral);border-radius:5px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 0 var(--line)}
+.kpi b{display:block;font-size:1.7rem;color:var(--teal);font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem;color:var(--muted);line-height:1.2;display:block}
+.stars5{display:flex;gap:4px}.stars5 button svg{width:30px;height:30px}
+#layer{position:absolute;inset:0;pointer-events:none;z-index:20}
+.sheet-bg{position:absolute;inset:0;background:rgba(13,40,37,.4);pointer-events:auto;animation:fade .25s both}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:24px 24px 0 0;max-height:88%;overflow-y:auto;padding:10px 18px calc(22px + env(safe-area-inset-bottom));pointer-events:auto;animation:sheetUp .36s cubic-bezier(.05,.7,.1,1) both}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#D5CBB8;margin:2px auto 12px}
+.sheet.close{animation:sheetDown .22s cubic-bezier(.3,0,1,1) both}
+@keyframes sheetUp{from{transform:translateY(100%)}}@keyframes sheetDown{to{transform:translateY(100%)}}@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:14px;right:14px;bottom:92px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-weight:600;font-size:.92rem;display:flex;gap:10px;align-items:center;animation:toastIn .32s cubic-bezier(.175,.885,.32,1.275) both;pointer-events:none}
+.toast b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--mus)}
+@keyframes toastIn{from{transform:translateY(20px) scale(.96);opacity:0}}
+.prof{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 1px 0 var(--line),0 6px 16px rgba(13,59,55,.05)}
+.prof .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
+.prof .ic svg{width:30px;height:30px}
+</style>
+
+<script>
+{
+/* ---------- dados ---------- */
+const ESC=["EM José Pedro Filho","EM Heitor Cláudio de Sales","EM Izabel Gomes Teixeira","EM Dona Carmem Barroso","EM Raimundo Salvador da Silva","EM José Elias da Costa","EM Santo Antônio da Barra"];
+const BOOKS=[
+ {t:"Amoras",a:"Emicida",g:["poesia","identidade"],c:["#5B2A86","#E9A92B"],m:"dots",s:"Em versos, uma conversa entre pai e filha sobre amoras e sobre o orgulho de ser quem se é. Livro ilustrado criado a partir de uma canção do rapper.",w:{0:2,2:1},o:0,isbn:"9788574067"},
+ {t:"Quarto de despejo",a:"Carolina Maria de Jesus",g:["diário","Brasil"],c:["#0D3B37","#EE6A45"],m:"lines",s:"O diário de Carolina, catadora de papel e mãe de três filhos, na favela do Canindé, em São Paulo, nos anos 1950. Um dos livros mais importantes da literatura brasileira.",w:{1:3,4:1},o:1,isbn:"9788508171"},
+ {t:"O Menino Maluquinho",a:"Ziraldo",g:["humor","infância"],c:["#EE6A45","#FBF7EF"],m:"sun",s:"A história de um menino alegre, inventivo e cheio de amigos, contada por quem cresceu junto com ele.",w:{0:14,3:10,5:8},o:2,isbn:"9788506006"},
+ {t:"A bolsa amarela",a:"Lygia Bojunga",g:["aventura","fantasia"],c:["#E9A92B","#0D3B37"],m:"arc",s:"Raquel esconde numa bolsa amarela três grandes vontades: crescer, ser garoto e virar escritora. E a bolsa vai ficando cheia de surpresas.",w:{2:2},o:0,isbn:"9788589020"},
+ {t:"Extraordinário",a:"R. J. Palacio",g:["amizade","escola"],c:["#2F6FA8","#FBF7EF"],m:"circle",s:"Auggie nasceu com uma diferença no rosto e vai pela primeira vez à escola no 5º ano. Um livro sobre amizade, coragem e gentileza.",w:{0:12,1:2,3:9},o:3,isbn:"9788580573"},
+ {t:"Heroínas negras brasileiras em 15 cordéis",a:"Jarid Arraes",g:["cordel","história"],c:["#B23A48","#E9A92B"],m:"tri",s:"Quinze mulheres negras da história do Brasil, como Dandara e Tereza de Benguela, contadas em versos de cordel.",w:{4:2},o:0,isbn:"9788582850"},
+ {t:"Os da minha rua",a:"Ondjaki",g:["memória","amizade"],c:["#4E7F3E","#F1E8D7"],m:"lines",s:"Contos curtos e cheios de afeto sobre a infância do autor numa rua de Luanda, em Angola.",w:{1:1},o:1,isbn:"9788534703"},
+ {t:"Percy Jackson e o ladrão de raios",a:"Rick Riordan",g:["aventura","mitologia"],c:["#1D3F6E","#9CD1E8"],m:"wave",s:"Percy descobre que é filho de Poseidon e é acusado de roubar o raio de Zeus. Agora precisa provar que é inocente.",w:{0:3,2:2,1:1},o:5,isbn:"9788598078"},
+ {t:"O diário de Anne Frank",a:"Anne Frank",g:["diário","história"],c:["#7A5C3E","#F1E8D7"],m:"frame",s:"O diário de uma menina judia que passou dois anos escondida com a família em Amsterdã, durante a ocupação nazista.",w:{3:2},o:1,isbn:"9788501044"},
+ {t:"Malala, a menina que queria ir para a escola",a:"Adriana Carranca",g:["biografia","história"],c:["#D9487F","#FBF7EF"],m:"circle",s:"Uma jornalista brasileira conta, para jovens, a história de Malala Yousafzai e da luta das meninas pelo direito de estudar no Paquistão.",w:{2:1,6:1},o:0,isbn:"9788574066"},
+ {t:"Na minha pele",a:"Lázaro Ramos",g:["identidade","memória"],c:["#16524C","#E9A92B"],m:"arc",s:"O ator e escritor parte da própria história para falar de identidade, racismo, família e afeto.",w:{1:2},o:2,isbn:"9788547000"},
+ {t:"O pequeno príncipe",a:"Antoine de Saint-Exupéry",g:["fantasia","amizade"],c:["#2C5E9E","#E9A92B"],m:"star",s:"Um piloto perdido no deserto encontra um menino vindo de outro planeta, e os dois conversam sobre o que é importante de verdade.",w:{0:2,3:12,4:10},o:1,isbn:"9788595081"},
+ {t:"Turma da Mônica Jovem",a:"Mauricio de Sousa",g:["quadrinhos","humor"],c:["#E5484D","#FBF7EF"],m:"dots",s:"A turma do Bairro do Limoeiro cresceu: agora são adolescentes, em aventuras em estilo mangá.",w:{0:5,2:4},o:6,isbn:"9788542600"},
+ {t:"Diário de um banana",a:"Jeff Kinney",g:["humor","diário","escola"],c:["#C9A227","#0F2A27"],m:"lines",s:"Greg conta, em texto e desenhos, as trapalhadas de sobreviver ao ano escolar. Engraçado do começo ao fim.",w:{1:3,2:2},o:4,isbn:"9788576831"},
+ {t:"Olhos d'água",a:"Conceição Evaristo",g:["contos","identidade"],c:["#3D2B5A","#EE6A45"],m:"wave",s:"Contos sobre a vida de mulheres negras e de suas famílias, com dureza e muito afeto. Indicado para o 9º ano.",w:{1:1,4:1},o:0,isbn:"9788534705"}
+].map((b,i)=>({...b,id:i,n:Object.values(b.w).reduce((x,y)=>x+y,0)}));
+const G=[...new Set(BOOKS.flatMap(b=>b.g))];
+const PR={est:{n:"João",d:"8º ano · EM José Pedro Filho",esc:0},prof:{n:"Professora Marta",d:"7º ano · EM Heitor Cláudio de Sales",esc:1},bib:{n:"Biblioteca",d:"EM José Pedro Filho",esc:0}};
+const TABS={est:[["inicio","Início"],["busca","Buscar"],["ayla","Ayla"],["estante","Estante"]],prof:[["inicio","Início"],["busca","Buscar"],["sacolas","Sacolas"]],bib:[["inicio","Início"],["catalogar","Catalogar"],["emprestar","Emprestar"],["painel","Painel"]]};
+const TI={inicio:'<path d="M4 11l8-6 8 6v9H4z"/>',busca:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',ayla:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',estante:'<path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5.5l3.5-1 3 14.5-3.5 1z"/>',sacolas:'<path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/>',catalogar:'<path d="M4 6v12M7 6v12M10 6v12M13 6v12M16 6v12M19 6v12"/>',emprestar:'<path d="M4 7h11l-3-3M20 17H9l3 3"/>',painel:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const FRESH=()=>({pr:null,lendo:{b:7,p:62,dev:5},lidos:[0,2,11],quero:[],res:[],peds:[],revs:{0:[["Ana, 6º ano","É poesia curta e bonita. Li em voz alta para minha irmã.",5]],7:[["Davi, 8º ano","Muita ação. Quem gosta de mitologia vai amar.",5]],1:[["Bianca, 9º ano","Mudou o meu jeito de ver a cidade.",5]]},chat:[],sacolas:[{b:4,q:20,tu:"7º B",st:2}],cat:3,emp:[],seq:231,meus:{}});
+let S;try{S=JSON.parse(localStorage.getItem("cl-app-v3"))||FRESH()}catch(e){S=FRESH()}
+const save=()=>{try{localStorage.setItem("cl-app-v3",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const avail=b=>b.n-b.o;
+const myEsc=()=>PR[S.pr].esc;
+const atMine=b=>(b.w[myEsc()]||0)>0;
+
+/* ---------- desenhos ---------- */
+function motif(m,c){const k=c[1];return `<svg class="m" viewBox="0 0 100 150" preserveAspectRatio="none">${({
+ dots:Array.from({length:12},(_,i)=>`<circle cx="${18+(i%4)*22}" cy="${80+Math.floor(i/4)*20}" r="${5+(i*7)%5}" fill="${k}" opacity=".85"/>`).join(""),
+ lines:Array.from({length:7},(_,i)=>`<rect x="14" y="${70+i*9}" width="${40+(i*23)%46}" height="3" fill="${k}" opacity=".8"/>`).join(""),
+ sun:`<circle cx="70" cy="110" r="28" fill="${k}" opacity=".9"/><circle cx="70" cy="110" r="40" fill="none" stroke="${k}" stroke-width="3" stroke-dasharray="4 6"/>`,
+ arc:`<path d="M-10 150a60 60 0 01120 0" fill="${k}" opacity=".9"/><path d="M10 150a40 40 0 0180 0" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>`,
+ circle:`<circle cx="50" cy="105" r="30" fill="none" stroke="${k}" stroke-width="10"/>`,
+ tri:`<path d="M0 150L50 70l50 80z" fill="${k}" opacity=".9"/><path d="M25 150l25-40 25 40z" fill="#fff" opacity=".25"/>`,
+ wave:`<path d="M0 100q12-10 25 0t25 0 25 0 25 0v50H0z" fill="${k}" opacity=".85"/><path d="M0 120q12-10 25 0t25 0 25 0 25 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`,
+ frame:`<rect x="14" y="70" width="72" height="64" fill="none" stroke="${k}" stroke-width="3"/><rect x="22" y="78" width="56" height="48" fill="${k}" opacity=".35"/>`,
+ star:`<path d="M60 80l6 14 15 1-12 9 4 15-13-8-13 8 4-15-12-9 15-1z" fill="${k}"/><circle cx="30" cy="120" r="10" fill="${k}" opacity=".6"/>`})[m]}</svg>`}
+function cover(b,w=92){const h=Math.round(w*1.45);const fs=b.t.length>28?w*.11:b.t.length>16?w*.13:w*.16;return `<span class="cover" style="width:${w}px;height:${h}px;background:${b.c[0]};color:${b.c[0]==="#FBF7EF"?"#0F2A27":"#fff"}">${motif(b.m,b.c)}<b style="font-size:${fs}px">${esc(b.t)}</b><small style="font-size:${Math.max(9,w*.09)}px">${esc(b.a)}</small></span>`}
+function qr(seed){let r=seed*977+13,s="";const rnd=()=>(r=(r*9301+49297)%233280)/233280;const N=21;const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#0F2A27"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#0F2A27"/>`;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;if(rnd()>.5)s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#0F2A27"/>`}
+ return `<svg viewBox="0 0 21 21" shape-rendering="crispEdges" style="width:100%;height:100%;display:block"><rect width="21" height="21" fill="#fff"/>${s}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`}
+const ayla=(s=44)=>`<svg viewBox="0 0 64 64" width="${s}" height="${s}" style="flex:none;border-radius:50%"><rect width="64" height="64" fill="#EE6A45"/><circle cx="32" cy="24" r="20" fill="#1E1410"/><circle cx="16" cy="32" r="11" fill="#1E1410"/><circle cx="48" cy="32" r="11" fill="#1E1410"/><path d="M14 64c2-12 9-17 18-17s16 5 18 17z" fill="#0D3B37"/><circle cx="32" cy="34" r="13" fill="#7A4A2A"/><circle cx="27.5" cy="33" r="1.7" fill="#1E1410"/><circle cx="36.5" cy="33" r="1.7" fill="#1E1410"/><path d="M28 38.5c2.5 2.2 5.5 2.2 8 0" fill="none" stroke="#1E1410" stroke-width="1.6" stroke-linecap="round"/><circle cx="19.5" cy="38" r="2.2" fill="#E9A92B"/><circle cx="44.5" cy="38" r="2.2" fill="#E9A92B"/></svg>`;
+const chev=`<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="#0F2A27" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>`;
+const starI=f=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${f?"#E9A92B":"#fff"}" stroke="#C88B12" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+function avail1(b){const a=avail(b);const mine=b.w[myEsc()]||0;return a<=0?`<span class="pill no">Todos emprestados</span>`:mine?`<span class="pill ok">Na sua escola</span>`:`<span class="pill mu">Em ${Object.keys(b.w).length} ${Object.keys(b.w).length>1?"escolas":"escola"} da rede</span>`}
+function brow(b,w=54){return `<button class="bk2" data-a="go" data-to="livro" data-id="${b.id}">${cover(b,w)}<span class="sp"><b>${esc(b.t)}</b><span class="sm mut">${esc(b.a)}</span><br>${avail1(b)}</span>${chev}</button>`}
+
+/* ---------- telas ---------- */
+const SC={
+ entrar:{bare:1,h:()=>`<div class="body" style="padding-top:22px"><div style="display:flex;gap:10px;margin:0 -4px 18px;justify-content:center">${[2,7,0,11].map((i,k)=>`<span style="transform:rotate(${[-6,3,-2,5][k]}deg) translateY(${[6,0,10,2][k]}px)">${cover(BOOKS[i],74)}</span>`).join("")}</div>
+  <h1 style="font-size:2.4rem;color:var(--teal);text-align:center">Conecta Leitura</h1><p class="lit" style="text-align:center;font-size:1.15rem;margin:.3rem 0 1.4rem"><i>Cada livro encontra seu leitor.</i></p>
+  ${[["est","#FCE3DA",'<path d="M4 19V6a2 2 0 012-2h12v15H6a2 2 0 00-2 2zM8 8h6"/>',"Estudante","Buscar, reservar e conversar com a Ayla"],["prof","#DCE9E6",'<path d="M6 8h12l-1 12H7zM9 8a3 3 0 016 0"/>',"Professora","Montar sacolas de leitura para a turma"],["bib","#FAEBC8",'<path d="M4 6v12M7 6v12M10 6v12M13 6v12M16 6v12M19 6v12"/>',"Biblioteca ou direção","Catalogar com QR Code e registrar empréstimos"]].map(x=>`<button class="prof" data-a="setpr" data-p="${x[0]}"><span class="ic" style="background:${x[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="#0D3B37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${x[2]}</svg></span><span class="sp"><b>${x[3]}</b><br><span class="sm mut">${x[4]}</span></span>${chev}</button>`).join("")}</div>`},
+ inicio:{root:1,t:"Início",h:()=>({est:homeEst,prof:homeProf,bib:homeBib})[S.pr]()},
+ busca:{root:1,t:"Buscar",h:p=>{const q=norm(p.q||"");const L=BOOKS.filter(b=>(!p.g||b.g.includes(p.g))&&(!p.mine||atMine(b))&&(!q||norm(b.t+" "+b.a+" "+b.g.join(" ")).includes(q)));
+  return `<div class="body"><h1 class="big">Acervo da rede</h1><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="#0F2A27" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="q" type="search" placeholder="Título, autor ou assunto" value="${esc(p.q||"")}" aria-label="Buscar"></div>
+  <div class="chips"><button class="chip" data-a="fmine" aria-pressed="${!!p.mine}">Só na minha escola</button>${G.map(g=>`<button class="chip" data-a="fg" data-g="${g}" aria-pressed="${p.g===g}">${g}</button>`).join("")}</div>
+  <p class="sm mut" style="margin:6px 0 2px">${L.length} ${L.length===1?"título":"títulos"} em ${ESC.length} escolas</p>
+  <div class="card" style="padding:4px 14px">${L.map(b=>brow(b)).join("")||`<div class="lit" style="padding:20px 0;text-align:center">Nenhum livro com esse nome na rede.<br><button class="btn t" style="margin-top:12px" data-a="askayla" data-q="${esc(p.q||"")}">Perguntar para a Ayla</button></div>`}</div></div>`}},
+ livro:{t:"Livro",h:p=>{const b=BOOKS[p.id];const mine=b.w[myEsc()]||0;const rv=S.revs[b.id]||[];const isRes=S.res.includes(b.id);const ped=S.peds.find(x=>x.b===b.id);return `<div class="body">
+  <div style="display:flex;justify-content:center;padding:10px 0 16px;background:linear-gradient(var(--cream) 70%,transparent 70%);margin:0 -18px 6px">${cover(b,150)}</div>
+  <h1 style="font-size:1.7rem;color:var(--teal)">${esc(b.t)}</h1><p class="mut" style="margin:.3rem 0 .6rem">${esc(b.a)}</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${b.g.map(g=>`<span class="pill te">${g}</span>`).join("")}</div>
+  <p class="lit" style="font-size:1.05rem;line-height:1.6;margin:14px 0">${esc(b.s)}</p>
+  ${S.pr==="est"?(isRes?`<div class="card" style="background:#DDEFE6"><b>Reservado para você</b><br><span class="sm">Retire na biblioteca da sua escola até sexta. Mostre a carteirinha.</span></div>`:ped?`<div class="card" style="background:#FAEBC8"><b>Pedido pelo malote</b><br><span class="sm">Sai da ${ESC[ped.de]} e chega à sua escola em até 3 dias úteis.</span></div>`:mine?`<button class="btn" data-a="reservar" data-id="${b.id}">Reservar na minha escola</button>`:`<button class="btn" data-a="malote" data-id="${b.id}">Pedir pelo malote</button>`):S.pr==="prof"?`<button class="btn" data-a="go" data-to="sacola" data-id="${b.id}">Montar sacola para a turma</button>`:""}
+  ${S.pr==="est"?`<div style="height:10px"></div><button class="btn w" data-a="quero" data-id="${b.id}">${S.quero.includes(b.id)?"Na sua lista de quero ler":"Quero ler"}</button>`:""}
+  <div class="lbl">Onde está na rede</div><div class="card where" style="padding:4px 14px">${Object.entries(b.w).map(([e,q])=>`<div class="r"><span class="sp">${ESC[e]}${+e===myEsc()?` <span class="pill ok">sua escola</span>`:""}</span><b>${q}</b></div>`).join("")}<div class="sm mut" style="padding:8px 0">${b.n} exemplares, ${avail(b)} disponíveis agora · dados de exemplo</div></div>
+  <div class="lbl">Quem leu indica</div>${rv.length?rv.map(r=>`<div class="card"><div class="row"><b class="sp sm">${esc(r[0])}</b><span class="stars5" style="pointer-events:none">${[1,2,3,4,5].map(i=>starI(i<=r[2]).replace("<svg",'<svg width="14" height="14"')).join("")}</span></div><p class="lit" style="margin:.3rem 0 0">${esc(r[1])}</p></div>`).join(""):`<p class="sm mut">Ninguém indicou ainda. Seja a primeira pessoa.</p>`}
+  ${S.pr==="est"?`<button class="btn w" data-a="indicar" data-id="${b.id}">Escrever uma indicação</button>`:""}</div>`}},
+ ayla:{root:1,t:"Ayla",chat:1,h:()=>`<div class="body" id="chatb"><div class="row" style="padding:6px 0 4px">${ayla(48)}<span class="sp"><b>Ayla</b><br><span class="sm mut">Assistente de leitura da rede</span></span></div><div class="chat" id="chat">${S.chat.map(renderMsg).join("")}</div></div>
+  <form class="compose" id="cmp"><input id="ci" placeholder="Pergunte sobre um livro ou gosto" aria-label="Mensagem para a Ayla" autocomplete="off"><button aria-label="Enviar"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>`},
+ estante:{root:1,t:"Estante",h:()=>{const M=[["1","Primeira leitura",S.lidos.length>=1],["3","Leitor da turma",S.lidos.length>=3],["5","Explorador de gêneros",new Set(S.lidos.flatMap(i=>BOOKS[i].g)).size>=5],["★","Indicador",Object.values(S.revs).flat().some(r=>r[0].startsWith("João"))],["↔","Leitor da rede",S.peds.length>0],["10","Dez livros",S.lidos.length>=10]];return `<div class="body"><h1 class="big">Minha estante</h1>
+  <div class="libcard"><div class="row" style="align-items:flex-start"><span class="sp"><div class="sm" style="opacity:.8;font-weight:600">Carteirinha da biblioteca</div><div style="font-size:1.5rem;font-weight:800;margin:6px 0 2px">João</div><div class="sm">8º ano · EM José Pedro Filho</div><div class="sm" style="opacity:.8;margin-top:14px;font-variant-numeric:tabular-nums">Nº 2026-0811-04</div></span><span class="qrb">${qr(811)}</span></div></div>
+  <p class="sm mut" style="text-align:center;margin:10px 0 0">Mostre o QR na biblioteca para pegar ou devolver.</p>
+  ${S.lendo?`<div class="lbl">Lendo agora</div><button class="card bk2" data-a="go" data-to="livro" data-id="${S.lendo.b}" style="padding:12px">${cover(BOOKS[S.lendo.b],54)}<span class="sp"><b>${esc(BOOKS[S.lendo.b].t)}</b><span class="sm mut">Devolver em ${S.lendo.dev} dias</span><span style="display:block;height:8px;border-radius:4px;background:#EEE6D6;margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${S.lendo.p}%;background:var(--coral)"></i></span></span></button><button class="btn t" data-a="terminei">Terminei este livro</button>`:""}
+  ${S.res.length||S.peds.length?`<div class="lbl">Reservas e pedidos</div><div class="card" style="padding:4px 14px">${S.res.map(i=>`<div class="bk2">${cover(BOOKS[i],40)}<span class="sp"><b>${esc(BOOKS[i].t)}</b><span class="sm mut">Retirar até sexta</span></span><span class="pill ok">Reservado</span></div>`).join("")}${S.peds.map(d=>`<div class="bk2">${cover(BOOKS[d.b],40)}<span class="sp"><b>${esc(BOOKS[d.b].t)}</b><span class="sm mut">Vem da ${ESC[d.de]}</span></span><span class="pill mu">No malote</span></div>`).join("")}</div>`:""}
+  <div class="lbl">Medalhas</div><div class="medals">${M.map(m=>`<div><div class="medal ${m[2]?"":"off"}">${m[0]}</div>${m[1]}</div>`).join("")}</div>
+  <div class="lbl">Já li · ${S.lidos.length}</div><div class="shelf">${S.lidos.map(i=>`<button data-a="go" data-to="livro" data-id="${i}">${cover(BOOKS[i],100)}<div class="tt">${esc(BOOKS[i].t)}</div></button>`).join("")}</div>
+  ${S.quero.length?`<div class="lbl">Quero ler</div><div class="shelf">${S.quero.map(i=>`<button data-a="go" data-to="livro" data-id="${i}">${cover(BOOKS[i],100)}<div class="tt">${esc(BOOKS[i].t)}</div></button>`).join("")}</div>`:""}
+  <div class="lbl">Desafio de leitura entre turmas</div><div class="card bars">${[["811",42],["812",35],["801",28]].map(x=>`<div class="r"><div class="row sm" style="font-weight:600"><span class="sp">Turma ${x[0]}</span><span>${x[1]} livros</span></div><div><i style="width:${x[1]/42*100}%"></i></div></div>`).join("")}</div>
+  <button class="btn w" data-a="about">Sobre a equipe</button></div>`}},
+ sacola:{t:"Sacola",h:p=>{const b=BOOKS[p.id];const q=p.q||25;const alloc=allocate(b,q);const tot=alloc.reduce((a,x)=>a+x[1],0);return `<div class="body"><h1 class="big" style="font-size:1.6rem">Sacola de leitura</h1>
+  <div class="row card">${cover(b,54)}<span class="sp"><b>${esc(b.t)}</b><br><span class="sm mut">${esc(b.a)}</span></span></div>
+  <span class="fl">Turma</span><div class="chips">${["7º A","7º B","7º C"].map(t=>`<button class="chip" data-a="stu" data-t="${t}" aria-pressed="${(p.tu||"7º A")===t}">${t}</button>`).join("")}</div>
+  <span class="fl">Quantos exemplares</span><div class="row card"><button class="btn w" style="width:52px" data-a="sq" data-d="-5" aria-label="Menos">−</button><b class="sp" style="text-align:center;font-size:1.8rem;color:var(--teal)">${q}</b><button class="btn w" style="width:52px" data-a="sq" data-d="5" aria-label="Mais">+</button></div>
+  <div class="lbl">De onde vêm</div><div class="card where" style="padding:4px 14px">${alloc.map(x=>`<div class="r"><span class="sp">${ESC[x[0]]}</span><b>${x[1]}</b></div>`).join("")||`<div class="r">Nenhum exemplar livre agora.</div>`}</div>
+  ${tot<q?`<div class="card" style="background:#FCE3DA"><b>A rede tem ${tot} livres hoje.</b><br><span class="sm">Os outros ${q-tot} entram como pedido de compra para a Secretaria.</span></div>`:`<p class="sm mut">O malote da Secretaria leva tudo para a sua escola.</p>`}
+  <button class="btn" data-a="sacolaok" data-id="${b.id}" ${tot?"":"disabled"}>Pedir ${Math.min(tot,q)} exemplares</button></div>`}},
+ sacolas:{root:1,t:"Sacolas",h:()=>`<div class="body"><h1 class="big">Sacolas de leitura</h1>${S.sacolas.map((s,i)=>sacolaCard(s,i)).join("")}<button class="btn t" data-a="tab" data-t="busca">Montar uma sacola nova</button></div>`},
+ catalogar:{root:1,t:"Catalogar",h:p=>catView(p)},
+ emprestar:{root:1,t:"Emprestar",h:p=>empView(p)},
+ painel:{root:1,t:"Painel",h:()=>`<div class="body"><h1 class="big">Painel da biblioteca</h1><p class="sm mut" style="margin:-6px 0 12px">EM José Pedro Filho · números de exemplo</p>
+  <div class="kp">${[["1.240","livros com QR Code"],["86","emprestados agora"],["9","atrasados"],["4","pedidos de outras escolas"]].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>
+  <div class="lbl">O que os estudantes mais procuram</div><div class="card bars">${[["aventura",128],["quadrinhos",96],["identidade",71],["poesia",54],["biografia",33]].map(x=>`<div class="r"><div class="row sm" style="font-weight:600"><span class="sp">${x[0]}</span><span>${x[1]} buscas</span></div><div><i style="width:${x[1]/128*100}%"></i></div></div>`).join("")}<p class="sm mut" style="margin:8px 0 0">Buscas sem resultado mostram o que falta comprar.</p></div>
+  <div class="lbl">Parados há mais de um ano</div><div class="card" style="padding:4px 14px">${[BOOKS[8],BOOKS[3],BOOKS[13]].map(b=>`<div class="bk2">${cover(b,40)}<span class="sp"><b>${esc(b.t)}</b><span class="sm mut">${3+b.id%4} exemplares sem empréstimo</span></span><button class="pill te" data-a="oferecer" style="min-height:32px">Oferecer à rede</button></div>`).join("")}</div></div>`},
+ sobre:{t:"Sobre",h:()=>`<div class="body"><div style="display:flex;justify-content:center;gap:8px;margin:12px 0">${[0,4,7].map(i=>cover(BOOKS[i],70)).join("")}</div><h1 class="big" style="text-align:center">Quem criou o Conecta Leitura</h1>
+  <p class="lit" style="text-align:center;font-size:1.05rem">Gabrielly, João Pedro, João Vítor, Jonathan e Laís, da turma 811 da EM José Pedro Filho, com os professores Luciana Neves e Rafael Flores. A ideia ficou em 3º lugar no HackaPL 2026.</p>
+  <div class="card sm">Este é um protótipo para a rede testar. Os livros são obras reais; exemplares, escolas, indicações e números são exemplos. A Ayla, nesta versão, responde com regras simples a partir do catálogo.</div><a href="index.html#inicio" style="display:block;text-align:center;font-weight:700;margin:4px 0 14px;color:inherit">Voltar ao site do HackaPL</a><button class="btn w" data-a="reset">Recomeçar a demonstração</button></div>`}
+};
+function hello(){return `<div class="row" style="padding:6px 0 0"><span class="sp sm mut" style="font-weight:600">${PR[S.pr].d}</span><button data-a="prsheet" aria-label="Trocar perfil" style="width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800">${PR[S.pr].n[0]}</button></div>`}
+function homeEst(){const sug=[4,5,10].map(i=>BOOKS[i]);const L=BOOKS[S.lendo?.b??7];return `<div class="body">${hello()}<h1 class="big">Oi, João</h1>
+ <button class="card" data-a="tab" data-t="ayla" style="display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--teal);color:#fff">${ayla(46)}<span class="sp"><b>Ayla separou 3 livros para você</b><br><span class="lit" style="opacity:.9">Vi que você gostou de Percy Jackson. Que tal estes?</span></span></button>
+ <div class="shelf">${sug.map(b=>`<button data-a="go" data-to="livro" data-id="${b.id}">${cover(b,112)}<div class="tt">${esc(b.t)}</div></button>`).join("")}</div>
+ ${S.lendo?`<div class="lbl" style="margin-top:6px">Lendo agora</div><button class="card bk2" data-a="go" data-to="livro" data-id="${L.id}" style="padding:12px">${cover(L,54)}<span class="sp"><b>${esc(L.t)}</b><span class="sm mut">${S.lendo.p}% lido · devolver em ${S.lendo.dev} dias</span><span style="display:block;height:8px;border-radius:4px;background:#EEE6D6;margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${S.lendo.p}%;background:var(--coral)"></i></span></span></button>`:""}
+ <div class="lbl">Mais lidos na rede este mês</div><div class="card" style="padding:4px 14px">${[12,1,7].map(i=>brow(BOOKS[i],44)).join("")}</div>
+ <button class="btn t" data-a="tab" data-t="estante">Abrir minha carteirinha</button></div>`}
+function homeProf(){return `<div class="body">${hello()}<h1 class="big">Olá, professora</h1>
+ <div class="card" style="background:var(--teal);color:#fff"><b style="font-size:1.15rem">Leitura da turma inteira</b><p class="lit" style="margin:.3rem 0 12px;opacity:.92">Escolha um livro e a rede junta os exemplares de várias escolas numa sacola só.</p><button class="btn" data-a="tab" data-t="busca">Escolher o livro</button></div>
+ <div class="lbl">Sacolas em andamento</div>${S.sacolas.map((s,i)=>sacolaCard(s,i)).join("")}
+ <div class="lbl">Pedidos dos seus estudantes</div><div class="card" style="padding:4px 14px">${[[4,"Lucas, 7º A"],[10,"Maria, 7º B"]].map(x=>`<div class="bk2">${cover(BOOKS[x[0]],40)}<span class="sp"><b>${esc(BOOKS[x[0]].t)}</b><span class="sm mut">${x[1]} · exemplo</span></span><span class="pill mu">No malote</span></div>`).join("")}</div></div>`}
+function homeBib(){return `<div class="body">${hello()}<h1 class="big">Biblioteca</h1>
+ <div class="card" style="background:#FAEBC8"><div class="row"><span class="sp"><b style="font-size:2rem;color:var(--teal)">${S.cat}</b> <b>caixas para catalogar</b><br><span class="sm">Cerca de ${S.cat*40} livros parados, sem registro</span></span></div><button class="btn t" style="margin-top:12px" data-a="tab" data-t="catalogar">Catalogar com o celular</button></div>
+ <div class="lbl">Pedidos de outras escolas</div><div class="card" style="padding:4px 14px">${[[7,"EM Heitor Cláudio de Sales",2],[12,"EM Dona Carmem Barroso",4]].map((x,i)=>`<div class="bk2">${cover(BOOKS[x[0]],40)}<span class="sp"><b>${x[2]} × ${esc(BOOKS[x[0]].t)}</b><span class="sm mut">Para ${x[1]}</span></span>${S.meus["env"+i]?`<span class="pill ok">No malote</span>`:`<button class="pill te" data-a="enviar" data-i="${i}" style="min-height:32px">Enviar</button>`}</div>`).join("")}</div>
+ <div class="lbl">Empréstimos de hoje</div><div class="card" style="padding:4px 14px">${S.emp.length?S.emp.map(e=>`<div class="bk2">${cover(BOOKS[e.b],40)}<span class="sp"><b>${esc(BOOKS[e.b].t)}</b><span class="sm mut">João, 8º ano · devolver ${e.dv}</span></span><span class="pill ok">Emprestado</span></div>`).join(""):`<p class="sm mut">Nenhum ainda. Use a aba Emprestar.</p>`}</div></div>`}
+function sacolaCard(s,i){const b=BOOKS[s.b];const steps=["Pedido feito","Separado nas escolas","No malote da Secretaria","Chegou na escola"];return `<div class="card"><div class="row">${cover(b,44)}<span class="sp"><b>${esc(b.t)}</b><br><span class="sm mut">${s.q} exemplares · turma ${s.tu}</span></span></div>
+ <ul class="track" style="margin-top:14px">${steps.map((t,k)=>`<li class="${k<s.st?"on":k===s.st?"now":""}"><span class="d"></span><b class="sm">${t}</b>${k===s.st?`<br><span class="sm mut">${["Aguardando as bibliotecas","As escolas estão separando","Previsão: amanhã","Pronto para a turma"][k]}</span>`:""}</li>`).join("")}</ul>
+ ${s.st<3?`<button class="btn w" data-a="avanca" data-i="${i}" style="min-height:42px;font-size:.88rem">Simular próxima etapa</button>`:""}</div>`}
+function allocate(b,q){const out=[];let left=q;const ents=Object.entries(b.w).map(([e,n])=>[+e,n]).filter(x=>x[0]!==PR.prof.esc).sort((a,c)=>c[1]-a[1]);for(const [e,n] of ents){const take=Math.min(left,n);if(take>0){out.push([e,take]);left-=take}}return out}
+/* catalogar */
+const SAMPLE=[2,8,5];
+function catView(p){const ph=p.ph||"cam";const b=BOOKS[SAMPLE[p.k||0]];
+ if(ph==="cam")return `<div class="body"><h1 class="big">Catalogar</h1><p class="sm mut" style="margin:-6px 0 12px">Aponte para o código de barras na contracapa.</p>
+  <div class="cam" id="cam"><div class="obj" id="obj"><div class="isbn"><div class="bars"></div>ISBN ${b.isbn}</div></div><div class="vf"><i></i><i></i><i></i><i></i><span class="ln"></span></div></div>
+  <div style="height:14px"></div><button class="btn" data-a="lerisbn">Ler código</button><div style="height:10px"></div><button class="btn w" data-a="manual">Digitar o código</button></div>`;
+ if(ph==="form")return `<div class="body"><h1 class="big">Achei este livro</h1><div class="row card">${cover(b,64)}<span class="sp"><b>${esc(b.t)}</b><br><span class="sm mut">${esc(b.a)}</span><br><span class="pill ok" style="margin-top:6px">Dados preenchidos pelo código</span></span></div>
+  <span class="fl">Quantos exemplares nesta caixa</span><div class="row card"><button class="btn w" style="width:52px" data-a="cq" data-d="-1" aria-label="Menos">−</button><b class="sp" style="text-align:center;font-size:1.8rem;color:var(--teal)">${p.q||3}</b><button class="btn w" style="width:52px" data-a="cq" data-d="1" aria-label="Mais">+</button></div>
+  <span class="fl">Onde fica na estante</span><select class="field" id="loc"><option>Estante 2 · Literatura brasileira</option><option>Estante 3 · Aventura</option><option>Estante 5 · Biografias</option></select>
+  <div style="height:14px"></div><button class="btn" data-a="gerar">Gerar etiquetas com QR Code</button></div>`;
+ return `<div class="body"><h1 class="big">Etiquetas prontas</h1><p class="sm mut" style="margin:-6px 0 12px">Imprima em papel adesivo e cole na lombada de cada exemplar.</p>
+  <div class="labels">${Array.from({length:p.q||3},(_,i)=>`<div class="lab" style="animation-delay:${i*60}ms"><span class="q">${qr(S.seq+i)}</span><span><b>CL-${S.seq+i}</b><br>${esc(b.t.slice(0,22))}<br>EM José Pedro Filho</span></div>`).join("")}</div>
+  <div class="card" style="margin-top:14px;background:#DDEFE6"><b>${p.q||3} exemplares entraram no catálogo da rede.</b><br><span class="sm">Agora qualquer escola consegue achar e pedir este livro.</span></div>
+  <button class="btn t" data-a="proxlivro">Catalogar o próximo livro</button></div>`}
+/* emprestar */
+function empView(p){const st=p.st||0;const b=BOOKS[2];return `<div class="body"><h1 class="big">Empréstimo</h1>
+ <div class="track" style="margin-bottom:6px">${["Ler o QR do livro","Ler a carteirinha","Confirmar"].map((t,k)=>`<li class="${k<st?"on":k===st?"now":""}" style="padding-bottom:10px"><span class="d"></span><b class="sm">${t}</b></li>`).join("")}</div>
+ ${st<2?`<div class="cam" style="height:260px"><div class="obj" id="obj">${st===0?`<div style="background:#fff;padding:10px;border-radius:6px;display:flex;gap:10px;align-items:center;width:200px"><span style="width:60px;height:60px">${qr(231)}</span><span class="sm" style="font-size:.72rem;line-height:1.2"><b>CL-231</b><br>O Menino Maluquinho</span></div>`:`<div class="libcard" style="width:230px;padding:14px"><div class="row"><span class="sp sm"><b>João</b><br>8º ano</span><span class="qrb" style="width:70px;height:70px;padding:5px">${qr(811)}</span></div></div>`}</div><div class="vf" style="width:180px;height:150px"><i></i><i></i><i></i><i></i><span class="ln"></span></div></div><div style="height:14px"></div><button class="btn" data-a="lerqr">${st===0?"Ler QR do livro":"Ler carteirinha"}</button>`
+ :`<div class="card row">${cover(b,64)}<span class="sp"><b>${esc(b.t)}</b><br><span class="sm mut">Para João · 8º ano</span><br><span class="sm">Devolver em ${fmt(14)}</span></span></div><button class="btn" data-a="confemp">Confirmar empréstimo</button><div style="height:10px"></div><button class="btn w" data-a="tab" data-t="emprestar">Cancelar</button>`}</div>`}
+const fmt=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})};
+/* ayla */
+function renderMsg(m){if(m.r==="u")return `<div class="msg u">${esc(m.t)}</div>`;return `<div class="msg a">${esc(m.t)}${(m.b||[]).map(i=>`<button class="mini" data-a="go" data-to="livro" data-id="${i}">${cover(BOOKS[i],40)}<span class="sp"><b class="sm" style="font-family:Sora">${esc(BOOKS[i].t)}</b><br><span class="sm mut" style="font-family:Sora">${atMine(BOOKS[i])?"Tem na sua escola":"Vem pelo malote"}</span></span>${chev}</button>`).join("")}${m.q?`<div class="qr-chips" style="margin-top:10px">${m.q.map(x=>`<button class="chip" data-a="say" data-t="${esc(x)}" style="font-family:Sora">${esc(x)}</button>`).join("")}</div>`:""}</div>`}
+function aylaReply(t){const n=norm(t);const hit=BOOKS.filter(b=>n.includes(norm(b.t).split(" ").slice(0,2).join(" "))||n.includes(norm(b.a).split(" ").pop()));
+ const gm=G.find(g=>n.includes(norm(g)))||(n.includes("acao")||n.includes("aventura")?"aventura":n.includes("engracad")||n.includes("rir")?"humor":n.includes("triste")||n.includes("emocion")?"memória":n.includes("histor")?"história":n.includes("poema")||n.includes("poesia")?"poesia":null);
+ if(hit.length){const b=hit[0];return {t:`Achei! "${b.t}", de ${b.a}. ${atMine(b)?`Tem ${b.w[myEsc()]} na biblioteca da sua escola.`:`Não tem na sua escola, mas tem na ${ESC[+Object.keys(b.w)[0]]}. Posso pedir pelo malote.`}`,b:[b.id],q:["Quero algo parecido","Do que é esse livro?"]}}
+ if(n.includes("parecido")||n.includes("mais")){const r=BOOKS.filter(b=>!S.lidos.includes(b.id)).sort(()=>Math.random()-.5).slice(0,2);return {t:"Separei mais dois que combinam com você:",b:r.map(x=>x.id),q:["Algo engraçado","Livros de história"]}}
+ if(n.includes("do que")||n.includes("sobre")){const last=[...S.chat].reverse().find(m=>m.b&&m.b.length);if(last){const b=BOOKS[last.b[0]];return {t:b.s,b:[b.id]}}}
+ if(gm){const r=BOOKS.filter(b=>b.g.includes(gm)).sort((a,c)=>avail(c)-avail(a)).slice(0,3);return {t:`Para quem gosta de ${gm}, eu começaria por estes. Os primeiros estão disponíveis agora:`,b:r.map(x=>x.id),q:["Quero algo parecido","Algo curto"]}}
+ if(n.includes("curto")||n.includes("rapido")){return {t:"Livros curtos para ler em poucos dias:",b:[0,6,2],q:["Algo engraçado"]}}
+ return {t:"Ainda estou aprendendo. Me diga um gênero, como aventura, humor ou poesia, ou o nome de um livro.",q:["Aventura","Humor","Poesia","Identidade"]}}
+function aylaSend(t){S.chat.push({r:"u",t});save();const ch=document.getElementById("chat");ch.insertAdjacentHTML("beforeend",renderMsg({r:"u",t})+`<div class="msg a typing" id="typ"><i></i><i></i><i></i></div>`);scrollChat();
+ setTimeout(()=>{const r=aylaReply(t);S.chat.push({r:"a",...r});save();document.getElementById("typ")?.remove();const c=document.getElementById("chat");if(c){c.insertAdjacentHTML("beforeend",renderMsg({r:"a",...r}));scrollChat()}},900)}
+function scrollChat(){const b=document.getElementById("chatb");if(b)b.scrollTo({top:b.scrollHeight,behavior:"smooth"})}
+
+/* ---------- navegação ---------- */
+const app=document.getElementById("app"),layer=document.getElementById("layer");let stack=[],tab="inicio";
+app.innerHTML=`<div class="stack" id="stk"></div><nav class="tabbar" id="tb" role="tablist" aria-label="Seções"></nav>`;
+const stk=document.getElementById("stk"),tb=document.getElementById("tb");
+function build(id,p,prev=stack[stack.length-1]){const d=SC[id];const el=document.createElement("section");el.className="scr";
+ el.innerHTML=(d.root||d.bare?"":`<div class="nav"><button class="bk" data-a="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>${prev?esc(SC[prev.id].t||"Voltar"):"Voltar"}</button><div class="t">${esc(d.t||"")}</div></div>`)+d.h(p);return el}
+function push(id,p={},anim=true){const el=build(id,p);stk.appendChild(el);const prev=stack[stack.length-1];if(anim&&prev){el.classList.add("in");prev.el.classList.add("under");setTimeout(()=>{prev.el.classList.remove("under");prev.el.style.visibility="hidden"},340)}stack.push({id,p,el});after()}
+function pop(){if(stack.length<2)return;const top=stack.pop(),prev=stack[stack.length-1];prev.el.style.visibility="";rerender(prev);prev.el.classList.add("back");top.el.classList.add("out");setTimeout(()=>{top.el.remove();prev.el.classList.remove("back")},300);after()}
+function reset(id,p={}){stk.innerHTML="";stack=[];push(id,p,false)}
+function rerender(e=stack[stack.length-1]){const y=e.el.querySelector(".body")?.scrollTop||0;const f=document.activeElement?.id;e.el.innerHTML=build(e.id,e.p,stack[stack.indexOf(e)-1]).innerHTML;const b=e.el.querySelector(".body");if(b)b.scrollTop=y;after();if(f==="q"){const q=document.getElementById("q");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+function after(){const top=stack[stack.length-1];const show=S.pr&&top.id!=="entrar";tb.style.display=show?"":"none";if(show)tb.innerHTML=TABS[S.pr].map(t=>`<button role="tab" data-a="tab" data-t="${t[0]}" aria-selected="${tab===t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TI[t[0]]}</svg>${t[1]}</button>`).join("");
+ const q=document.getElementById("q");if(q)q.oninput=()=>{top.p.q=q.value;rerender()};
+ const cmp=document.getElementById("cmp");if(cmp){cmp.onsubmit=e=>{e.preventDefault();const i=document.getElementById("ci");const t=i.value.trim();if(!t)return;i.value="";aylaSend(t)};if(!S.chat.length){S.chat.push({r:"a",t:"Oi, João! Eu sou a Ayla. Conheço os livros de todas as bibliotecas da rede. Do que você gosta de ler?",q:["Aventura","Humor","Poesia","Identidade","Algo curto"]});save();document.getElementById("chat").innerHTML=S.chat.map(renderMsg).join("")}setTimeout(scrollChat,30)}}
+function toast(m){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.innerHTML=`<b></b><span>${esc(m)}</span>`;layer.appendChild(t);setTimeout(()=>{t.style.transition="opacity .2s";t.style.opacity=0;setTimeout(()=>t.remove(),220)},2600)}
+let sh=null;
+function sheet(html){closeSheet(true);sh=document.createElement("div");sh.innerHTML=`<div class="sheet-bg" data-a="closesheet"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;layer.appendChild(sh)}
+function closeSheet(now){if(!sh)return;const s=sh;sh=null;if(now){s.remove();return}s.querySelector(".sheet").classList.add("close");setTimeout(()=>s.remove(),220)}
+function home(){tab="inicio";reset("inicio")}
+const P=()=>stack[stack.length-1].p;
+function scanOk(then){const c=document.querySelector(".scr:last-child .cam");if(!c){then();return}const o=c.querySelector(".obj");if(o)o.style.transform="translate(-50%,-50%) rotate(0) scale(1.12)";setTimeout(()=>{c.insertAdjacentHTML("beforeend",`<div class="ok"><span><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#1E7A5A" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span></div>`);setTimeout(then,550)},500)}
+
+/* ---------- ações ---------- */
+const A={
+ go:b=>{const p={...b.dataset};if(p.id!=null)p.id=+p.id;push(b.dataset.to,p)},back:()=>pop(),
+ setpr:b=>{S.pr=b.dataset.p;save();home()},
+ tab:b=>{tab=b.dataset.t;reset(tab)},
+ fg:b=>{const p=P();p.g=p.g===b.dataset.g?null:b.dataset.g;rerender()},
+ fmine:()=>{const p=P();p.mine=!p.mine;rerender()},
+ askayla:b=>{tab="ayla";reset("ayla");if(S.pr==="est")setTimeout(()=>aylaSend(b.dataset.q||"Tem algum livro novo?"),200)},
+ reservar:b=>{S.res.push(+b.dataset.id);save();rerender();toast("Reservado. Retire na biblioteca até sexta.")},
+ malote:b=>{const bk=BOOKS[+b.dataset.id];sheet(`<h2 style="font-size:1.4rem;color:var(--teal)">Pedir pelo malote</h2><p class="lit">"${esc(bk.t)}" não tem na sua escola. Escolha de onde ele vem:</p>${Object.entries(bk.w).map(([e,q],i)=>`<button class="prof" data-a="malok" data-id="${bk.id}" data-e="${e}" style="padding:12px"><span class="sp"><b>${ESC[e]}</b><br><span class="sm mut">${q} exemplares · chega em ${2+i} dias úteis</span></span>${chev}</button>`).join("")}`)},
+ malok:b=>{S.peds.push({b:+b.dataset.id,de:+b.dataset.e});save();closeSheet();rerender();toast("Pedido enviado. Vem no próximo malote.")},
+ quero:b=>{const i=+b.dataset.id;S.quero=S.quero.includes(i)?S.quero.filter(x=>x!==i):[...S.quero,i];save();rerender()},
+ indicar:b=>{sheet(`<h2 style="font-size:1.4rem;color:var(--teal)">Sua indicação</h2><p class="sm mut">Conte por que um colega deveria ler.</p><div class="stars5" id="st5">${[1,2,3,4,5].map(i=>`<button data-a="st" data-n="${i}" aria-label="${i} estrelas">${starI(i<=5)}</button>`).join("")}</div><textarea class="field" id="rvt" style="min-height:96px;margin-top:10px" placeholder="Em poucas palavras"></textarea><div style="height:12px"></div><button class="btn" data-a="rvok" data-id="${b.dataset.id}">Publicar indicação</button>`);sh.dataset.n=5},
+ st:b=>{sh.dataset.n=b.dataset.n;document.getElementById("st5").innerHTML=[1,2,3,4,5].map(i=>`<button data-a="st" data-n="${i}" aria-label="${i} estrelas">${starI(i<=+b.dataset.n)}</button>`).join("")},
+ rvok:b=>{const t=document.getElementById("rvt").value.trim();if(!t){document.getElementById("rvt").focus();return}const i=+b.dataset.id;(S.revs[i]=S.revs[i]||[]).unshift(["João, 8º ano",t,+sh.dataset.n]);save();closeSheet();rerender();toast("Indicação publicada.")},
+ terminei:()=>{if(!S.lidos.includes(S.lendo.b))S.lidos.unshift(S.lendo.b);S.lendo=null;save();rerender();toast("Mais um lido! Confira suas medalhas.")},
+ stu:b=>{P().tu=b.dataset.t;rerender()},
+ sq:b=>{const p=P();p.q=Math.max(5,Math.min(40,(p.q||25)+ +b.dataset.d));rerender()},
+ sacolaok:b=>{const p=P();const bk=BOOKS[+b.dataset.id];const tot=allocate(bk,p.q||25).reduce((a,x)=>a+x[1],0);S.sacolas.unshift({b:bk.id,q:Math.min(tot,p.q||25),tu:p.tu||"7º A",st:0});save();tab="sacolas";reset("sacolas");toast("Sacola pedida às bibliotecas da rede.")},
+ avanca:b=>{const s=S.sacolas[+b.dataset.i];s.st=Math.min(3,s.st+1);save();rerender()},
+ lerisbn:()=>scanOk(()=>{P().ph="form";rerender()}),
+ manual:()=>{P().ph="form";rerender()},
+ cq:b=>{const p=P();p.q=Math.max(1,Math.min(12,(p.q||3)+ +b.dataset.d));rerender()},
+ gerar:()=>{const p=P();p.ph="lab";const bk=BOOKS[SAMPLE[p.k||0]];bk.w[0]=(bk.w[0]||0)+(p.q||3);bk.n+=p.q||3;S.cat=Math.max(0,S.cat-(p.k?0:1));rerender();S.seq+=p.q||3;save()},
+ proxlivro:()=>{const p=P();stack[stack.length-1].p={k:((p.k||0)+1)%SAMPLE.length};rerender()},
+ lerqr:()=>scanOk(()=>{P().st=(P().st||0)+1;rerender()}),
+ confemp:()=>{S.emp.unshift({b:2,dv:fmt(14)});save();tab="inicio";reset("inicio");toast("Empréstimo registrado. Sem ficha de papel.")},
+ enviar:b=>{S.meus["env"+b.dataset.i]=1;save();rerender();toast("Separado para o malote da Secretaria.")},
+ oferecer:b=>{b.outerHTML=`<span class="pill ok">Oferecido</span>`;toast("Agora as outras escolas veem este livro como disponível.")},
+ say:b=>aylaSend(b.dataset.t),
+ prsheet:()=>sheet(`<h2 style="font-size:1.4rem;color:var(--teal);margin-bottom:10px">Trocar perfil</h2>${["est","prof","bib"].map(k=>`<button class="prof" data-a="swap" data-p="${k}" style="padding:12px"><span class="sp"><b>${k==="est"?"Estudante":k==="prof"?"Professora":"Biblioteca ou direção"}</b><br><span class="sm mut">${PR[k].d}</span></span>${S.pr===k?`<span class="pill ok">Atual</span>`:chev}</button>`).join("")}<button class="prof" data-a="about" style="padding:12px"><span class="sp"><b>Sobre a equipe</b><br><span class="sm mut">Quem criou o Conecta Leitura</span></span>${chev}</button>`),
+ swap:b=>{closeSheet(true);S.pr=b.dataset.p;save();home()},
+ about:()=>{closeSheet(true);push("sobre")},
+ closesheet:()=>closeSheet(),
+ reset:()=>{S=FRESH();save();tab="inicio";reset("entrar")}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!A[b.dataset.a])return;A[b.dataset.a](b,e)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sh)closeSheet()});
+const ck=()=>{const d=new Date();document.getElementById("clock").textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};ck();setInterval(ck,30000);
+S.pr?home():reset("entrar");
+}
+</script>
+</body>
+</html>
